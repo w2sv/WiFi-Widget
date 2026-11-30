@@ -78,7 +78,7 @@ androidx-test-runner = { module = "androidx.test:runner", version.ref = "android
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "androidx-test-uiautomator" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "androidx-work" }
-nlopez-compose-rules-ktlint = "io.nlopez.compose.rules:ktlint:0.6.8"
+nlopez-compose-rules-ktlint = "io.nlopez.compose.rules:ktlint:0.6.10"
 flowExt = "io.github.hoc081098:FlowExt:1.0.0"
 google-dagger-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "google-dagger-hilt" }
 google-dagger-hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "google-dagger-hilt" }
