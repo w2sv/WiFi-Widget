@@ -47,7 +47,8 @@ fun WidgetConfigList(
         state = state,
         modifier = modifier.testTag("widget_config_list"),
         horizontalAlignment = Alignment.CenterHorizontally,
-        contentPadding = WidgetConfigListDimens.screenContentPadding
+        contentPadding = WidgetConfigListDimens.screenContentPadding,
+        userScrollEnabled = !reorderableState.isAnyItemDragging
     ) {
         item(key = "appearance") {
             AppearanceConfigCard(
