@@ -1,17 +1,19 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog
+package com.w2sv.wifiwidget.ui.screen.widgetconfig
 
 import android.os.Parcelable
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.list.UpdateWidgetConfig
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.model.WidgetColor
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.model.set
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance.ColorPickerDialog
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance.WidgetColor
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance.set
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.refreshing.RefreshIntervalPickerDialog
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.PropertyInfoDialog
 import kotlin.time.Duration
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
-sealed interface WidgetConfigDialog : Parcelable {
+internal sealed interface WidgetConfigDialog : Parcelable {
 
     @Parcelize
     data class Info(@StringRes val titleRes: Int, @StringRes val descriptionRes: Int, val learnMoreUrl: String? = null) : WidgetConfigDialog
@@ -28,7 +30,7 @@ sealed interface WidgetConfigDialog : Parcelable {
 }
 
 @Composable
-fun WidgetConfigDialog(
+internal fun WidgetConfigDialog(
     dialog: WidgetConfigDialog,
     updateDialog: (WidgetConfigDialog) -> Unit,
     updateConfig: UpdateWidgetConfig,
@@ -64,7 +66,7 @@ fun WidgetConfigDialog(
         }
 
         is WidgetConfigDialog.RefreshIntervalPicker -> {
-            RefreshIntervalConfigurationDialog(
+            RefreshIntervalPickerDialog(
                 interval = dialog.interval,
                 setInterval = { updateConfig { copy(refreshing = refreshing.copy(interval = it)) } },
                 onDismissRequest = onDismissRequest

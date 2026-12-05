@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.editing
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box

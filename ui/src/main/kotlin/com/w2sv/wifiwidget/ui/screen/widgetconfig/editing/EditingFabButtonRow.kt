@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.editing
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -69,7 +69,7 @@ private enum class EditingFabButton(@StringRes val labelRes: Int, val imageVecto
 }
 
 @Composable
-fun EditingFabButtonRow(configEditState: ConfigEditState, modifier: Modifier = Modifier) {
+internal fun EditingFabButtonRow(configEditState: ConfigEditState, modifier: Modifier = Modifier) {
     val isDirty = configEditState.isDirty()
     val snackbarVisibility = LocalSnackbarVisibility.current
     val snackbarHostState = LocalSnackbarHostState.current

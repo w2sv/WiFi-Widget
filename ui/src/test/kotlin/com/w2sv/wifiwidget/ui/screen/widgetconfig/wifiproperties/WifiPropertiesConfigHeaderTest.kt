@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue

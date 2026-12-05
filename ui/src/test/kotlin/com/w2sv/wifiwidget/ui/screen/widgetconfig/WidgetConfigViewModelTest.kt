@@ -19,7 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-class WidgetConfigScreenViewModelTest {
+class WidgetConfigViewModelTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule(UnconfinedTestDispatcher())
 
     private val persisted = MutableStateFlow(WidgetConfig.default)
@@ -36,7 +36,7 @@ class WidgetConfigScreenViewModelTest {
 
     @Test fun `successful commit calls applyConfigurationChange before emitting on changesHaveBeenCommitted`() =
         runTest {
-            val viewModel = WidgetConfigScreenViewModel(dataSource, actions)
+            val viewModel = WidgetConfigViewModel(dataSource, actions)
             val previous = persisted.value
             val edited = previous.withUpdatedPropertyPosition(0, 1)
 
@@ -56,7 +56,7 @@ class WidgetConfigScreenViewModelTest {
     @Test fun `failed persistence has no widget side effects or commit notification`() =
         runTest {
             coEvery { dataSource.update(any()) } throws IllegalStateException("write failed")
-            val viewModel = WidgetConfigScreenViewModel(dataSource, actions)
+            val viewModel = WidgetConfigViewModel(dataSource, actions)
             val notifications = mutableListOf<WidgetConfig>()
             backgroundScope.launch(mainDispatcherRule.dispatcher) {
                 viewModel.changesHaveBeenCommitted.collect { notifications += it }
@@ -72,7 +72,7 @@ class WidgetConfigScreenViewModelTest {
 
     @Test fun `external applied change updates a clean editor`() =
         runTest {
-            val viewModel = WidgetConfigScreenViewModel(dataSource, actions)
+            val viewModel = WidgetConfigViewModel(dataSource, actions)
             val externallyApplied = WidgetConfig.default.withUpdatedPropertyPosition(0, 1)
 
             persisted.value = externallyApplied

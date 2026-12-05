@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.model
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties
 
 import android.content.Context
 import com.w2sv.composed.material3.SnackbarController
@@ -13,8 +13,8 @@ import com.w2sv.wifiwidget.ui.designsystem.AppSnackbarVisuals
 import com.w2sv.wifiwidget.ui.designsystem.SnackbarKind
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigItem
 import com.w2sv.wifiwidget.ui.designsystem.configlist.makeTrySetChecked
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog.WidgetConfigDialog
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.list.UpdateWidgetConfig
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.UpdateWidgetConfig
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
 import com.w2sv.wifiwidget.ui.util.snackbar.SnackbarBuilder
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
@@ -55,7 +55,7 @@ private fun WifiProperty.configItem(
         showInfoDialog = { showDialog(infoDialogData()) }
     )
 
-fun wifiPropertySubSettingItems(
+internal fun wifiPropertySubSettingItems(
     property: WifiProperty,
     config: WidgetConfig,
     updateConfig: UpdateWidgetConfig,

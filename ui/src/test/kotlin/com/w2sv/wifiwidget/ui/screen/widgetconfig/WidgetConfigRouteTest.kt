@@ -57,7 +57,7 @@ class WidgetConfigRouteTest {
         }
     }
     private val actions = mockk<WidgetManager>(relaxed = true)
-    private val viewModel = WidgetConfigScreenViewModel(dataSource, actions)
+    private val viewModel = WidgetConfigViewModel(dataSource, actions)
     private val snackbarHost = SnackbarHostState()
     private val snackbarVisibility = SnackbarVisibility()
     private var closeCount = 0

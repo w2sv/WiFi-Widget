@@ -17,7 +17,7 @@ import slimber.log.e
 
 /** Manages reversible widget configuration editing and persistence. */
 @HiltViewModel
-class WidgetConfigScreenViewModel @Inject constructor(dataSource: WidgetConfigDataSource, private val widgetManager: WidgetManager) :
+class WidgetConfigViewModel @Inject constructor(dataSource: WidgetConfigDataSource, private val widgetManager: WidgetManager) :
     ViewModel() {
 
     val reversibleConfig = ReversibleStateFlow(

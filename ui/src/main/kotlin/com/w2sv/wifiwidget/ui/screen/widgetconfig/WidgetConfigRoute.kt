@@ -17,7 +17,7 @@ import com.w2sv.core.resources.R
 import com.w2sv.wifiwidget.ui.designsystem.AppSnackbarVisuals
 import com.w2sv.wifiwidget.ui.designsystem.LocalSnackbarHostState
 import com.w2sv.wifiwidget.ui.designsystem.SnackbarKind
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog.WidgetConfigDialog
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.editing.rememberConfigEditState
 import kotlinx.coroutines.flow.StateFlow
 
 private const val NAVIGATE_BACK_CONFIRMATION_WINDOW = 2500L
@@ -26,7 +26,7 @@ private const val NAVIGATE_BACK_CONFIRMATION_WINDOW = 2500L
 fun WidgetConfigRoute(
     onExit: () -> Unit,
     isLauncherConfiguration: Boolean = false,
-    viewModel: WidgetConfigScreenViewModel = hiltViewModel()
+    viewModel: WidgetConfigViewModel = hiltViewModel()
 ) {
     val onBack = rememberWidgetConfigBackHandler(
         configIsDirty = viewModel.reversibleConfig.isDirty,

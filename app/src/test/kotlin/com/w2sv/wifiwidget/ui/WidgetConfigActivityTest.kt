@@ -19,7 +19,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.w2sv.core.resources.R
 import com.w2sv.domain.widget.WidgetManager
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigScreenViewModel
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigViewModel
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Assert.assertEquals
@@ -45,13 +45,13 @@ class WidgetConfigActivityTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val intent = widgetIntent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 42)
         val factory = viewModelFactory {
-            initializer<WidgetConfigScreenViewModel> { error("Configuration ViewModel must already belong to the activity") }
+            initializer<WidgetConfigViewModel> { error("Configuration ViewModel must already belong to the activity") }
         }
         ActivityScenario.launch<WidgetConfigActivity>(intent).use { scenario ->
             composeRule.waitForIdle()
-            lateinit var viewModel: WidgetConfigScreenViewModel
+            lateinit var viewModel: WidgetConfigViewModel
             scenario.onActivity { activity ->
-                viewModel = ViewModelProvider(activity, factory)[WidgetConfigScreenViewModel::class.java]
+                viewModel = ViewModelProvider(activity, factory)[WidgetConfigViewModel::class.java]
             }
             val initialOpacity = viewModel.reversibleConfig.value.appearance.backgroundOpacity
             val editedOpacity = if (initialOpacity == 0.5f) 0.6f else 0.5f
@@ -62,7 +62,7 @@ class WidgetConfigActivityTest {
             scenario.recreate()
 
             scenario.onActivity { activity ->
-                val restored = ViewModelProvider(activity, factory)[WidgetConfigScreenViewModel::class.java]
+                val restored = ViewModelProvider(activity, factory)[WidgetConfigViewModel::class.java]
                 assertSame(viewModel, restored)
                 assertTrue(restored.reversibleConfig.isDirty.value)
                 assertEquals(editedOpacity, restored.reversibleConfig.value.appearance.backgroundOpacity)

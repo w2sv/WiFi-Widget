@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.refreshing
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,12 +25,12 @@ import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigItem
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigItemLayout
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigListTokens
 import com.w2sv.wifiwidget.ui.designsystem.nestedContentBackground
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog.WidgetConfigDialog
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.model.WidgetRefreshingParameter
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigListDimens
 import kotlin.time.Duration
 
 @Composable
-fun RefreshingConfigCard(
+internal fun RefreshingConfigCard(
     refreshing: WidgetRefreshing,
     updateRefreshing: (WidgetRefreshing.() -> WidgetRefreshing) -> Unit,
     showDialog: (WidgetConfigDialog) -> Unit,

@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
@@ -37,10 +37,7 @@ import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigListTokens
 import com.w2sv.wifiwidget.ui.designsystem.nestedContentBackground
 import com.w2sv.wifiwidget.ui.designsystem.theme.WifiWidgetTheme
 import com.w2sv.wifiwidget.ui.designsystem.theme.explanation
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog.WidgetConfigDialog
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.model.WidgetColor
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.model.get
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.model.labelRes
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
 
 @Preview(showBackground = true)
 @Composable
@@ -67,7 +64,7 @@ private fun CustomColoringPrev() {
 }
 
 @Composable
-fun ConfigureColoring(
+internal fun ConfigureColoring(
     config: WidgetColoring,
     update: (WidgetColoring) -> Unit,
     showDialog: (WidgetConfigDialog) -> Unit,

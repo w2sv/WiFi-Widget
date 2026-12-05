@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text

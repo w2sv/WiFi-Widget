@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -7,11 +7,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.wifiwidget.ui.designsystem.SegmentedListTokens
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog.WidgetConfigDialog
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.UpdateWidgetConfig
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigListDimens
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 
-fun LazyListScope.reorderableWifiPropertyItems(
+internal fun LazyListScope.reorderableWifiPropertyItems(
     config: WidgetConfig,
     updateConfig: UpdateWidgetConfig,
     showDialog: (WidgetConfigDialog) -> Unit,
@@ -33,7 +35,7 @@ fun LazyListScope.reorderableWifiPropertyItems(
                 }
             )
         ) { isDragging ->
-            SegmentedWifiPropertyItem(
+            WifiPropertyConfigRow(
                 property = property,
                 config = config,
                 updateConfig = updateConfig,

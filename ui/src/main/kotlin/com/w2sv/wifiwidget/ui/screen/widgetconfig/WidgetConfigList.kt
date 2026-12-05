@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,7 +11,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.kotlinutils.copy
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog.WidgetConfigDialog
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance.AppearanceConfigCard
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.refreshing.RefreshingConfigCard
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.utilities.UtilitiesConfig
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.WifiPropertiesConfigHeader
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.reorderableWifiPropertyItems
 import com.w2sv.wifiwidget.ui.util.PreviewOf
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -29,7 +33,7 @@ private fun Prev() {
 }
 
 @Composable
-fun WidgetConfigList(
+internal fun WidgetConfigList(
     state: LazyListState,
     config: WidgetConfig,
     updateConfig: UpdateWidgetConfig,
@@ -71,7 +75,7 @@ fun WidgetConfigList(
             reorderableState = reorderableState
         )
         item(key = "utilities") {
-            UtilitiesConfigList(
+            UtilitiesConfig(
                 isEnabled = { config.utilities.getValue(it) },
                 update = { property, isEnabled ->
                     updateConfig { copy(utilities = utilities.copy { put(property, isEnabled) }) }

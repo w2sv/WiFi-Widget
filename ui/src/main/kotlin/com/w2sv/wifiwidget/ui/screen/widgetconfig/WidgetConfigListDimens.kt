@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable

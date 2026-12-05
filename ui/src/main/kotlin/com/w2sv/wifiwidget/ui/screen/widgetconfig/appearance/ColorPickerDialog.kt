@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -17,11 +17,11 @@ import com.smarttoolfactory.colorpicker.picker.ColorPickerRingHSL
 import com.smarttoolfactory.colorpicker.selector.SelectorRingProperties
 import com.w2sv.wifiwidget.ui.designsystem.ColorSwatch
 import com.w2sv.wifiwidget.ui.designsystem.ConfigurationDialog
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.model.WidgetColor
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
 import com.w2sv.wifiwidget.ui.util.PreviewOf
 
 @Composable
-fun ColorPickerDialog(
+internal fun ColorPickerDialog(
     data: WidgetConfigDialog.ColorPicker,
     updateColor: (Color) -> Unit,
     onDismissRequest: () -> Unit,

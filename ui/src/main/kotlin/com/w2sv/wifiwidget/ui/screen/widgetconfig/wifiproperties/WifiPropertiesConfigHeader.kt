@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +18,8 @@ import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.wifiwidget.ui.designsystem.IconHeadline
 import com.w2sv.wifiwidget.ui.designsystem.MoreIconButtonWithDropdownMenu
 import com.w2sv.wifiwidget.ui.designsystem.SupportingTextWithInfoIcon
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.UpdateWidgetConfig
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigListDimens
 import com.w2sv.wifiwidget.ui.util.PreviewOf
 
 @Preview(showBackground = true)
@@ -32,7 +34,7 @@ private fun Prev() {
 }
 
 @Composable
-fun WifiPropertiesConfigHeader(
+internal fun WifiPropertiesConfigHeader(
     config: WidgetConfig,
     updateConfig: UpdateWidgetConfig,
     modifier: Modifier = Modifier

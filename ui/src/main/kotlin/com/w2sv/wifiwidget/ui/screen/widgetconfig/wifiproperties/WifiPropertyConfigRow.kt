@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -25,12 +25,11 @@ import com.w2sv.wifiwidget.ui.designsystem.SegmentedListTokens
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigItemLayout
 import com.w2sv.wifiwidget.ui.designsystem.configlist.SegmentedConfigListTokens
 import com.w2sv.wifiwidget.ui.designsystem.configlist.SubSettings
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog.WidgetConfigDialog
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.model.wifiPropertyConfigItem
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.model.wifiPropertySubSettingItems
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.UpdateWidgetConfig
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
 
 @Composable
-internal fun SegmentedWifiPropertyItem(
+internal fun WifiPropertyConfigRow(
     property: WifiProperty,
     config: WidgetConfig,
     updateConfig: UpdateWidgetConfig,
@@ -59,7 +58,7 @@ internal fun SegmentedWifiPropertyItem(
         modifier = modifier.testTag("wifi_property_${property.labelRes}"),
         contentPadding = SegmentedConfigListTokens.contentPadding
     ) {
-        WifiPropertyItemContent(
+        WifiPropertyConfigContent(
             property = property,
             config = config,
             updateConfig = updateConfig,
@@ -69,7 +68,7 @@ internal fun SegmentedWifiPropertyItem(
 }
 
 @Composable
-private fun WifiPropertyItemContent(
+private fun WifiPropertyConfigContent(
     property: WifiProperty,
     config: WidgetConfig,
     updateConfig: UpdateWidgetConfig,

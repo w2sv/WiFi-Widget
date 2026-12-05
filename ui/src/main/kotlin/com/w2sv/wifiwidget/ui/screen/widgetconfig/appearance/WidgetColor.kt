@@ -1,18 +1,24 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.model
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance
 
 import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
 import com.w2sv.core.resources.R
 import com.w2sv.domain.widget.WidgetColoringStrategy
 
-operator fun WidgetColoringStrategy.Custom.get(color: WidgetColor): Int =
+internal enum class WidgetColor(@StringRes val labelRes: Int) {
+    Background(R.string.background),
+    Primary(R.string.primary),
+    Secondary(R.string.secondary)
+}
+
+internal operator fun WidgetColoringStrategy.Custom.get(color: WidgetColor): Int =
     when (color) {
         WidgetColor.Background -> colors.background
         WidgetColor.Primary -> colors.primary
         WidgetColor.Secondary -> colors.secondary
     }
 
-fun WidgetColoringStrategy.Custom.set(color: WidgetColor, @ColorInt value: Int): WidgetColoringStrategy.Custom =
+internal fun WidgetColoringStrategy.Custom.set(color: WidgetColor, @ColorInt value: Int): WidgetColoringStrategy.Custom =
     WidgetColoringStrategy.Custom(
         when (color) {
             WidgetColor.Background -> colors.copy(background = value)
@@ -22,7 +28,7 @@ fun WidgetColoringStrategy.Custom.set(color: WidgetColor, @ColorInt value: Int):
     )
 
 @get:StringRes
-val WidgetColoringStrategy.labelRes: Int
+internal val WidgetColoringStrategy.labelRes: Int
     get() = when (this) {
         is Preset -> R.string.theme
         is Custom -> R.string.custom

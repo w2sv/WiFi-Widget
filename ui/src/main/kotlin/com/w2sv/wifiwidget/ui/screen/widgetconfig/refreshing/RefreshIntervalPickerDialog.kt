@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.refreshing
 
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -43,7 +43,7 @@ import kotlin.time.Duration.Companion.minutes
 import slimber.log.i
 
 @Composable
-fun RefreshIntervalConfigurationDialog(
+internal fun RefreshIntervalPickerDialog(
     interval: Duration,
     setInterval: (Duration) -> Unit,
     onDismissRequest: () -> Unit,

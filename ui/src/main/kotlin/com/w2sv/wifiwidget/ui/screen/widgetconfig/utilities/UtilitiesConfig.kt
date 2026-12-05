@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.utilities
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,14 +22,14 @@ import com.w2sv.wifiwidget.ui.util.PreviewOf
 
 @Preview(showBackground = true)
 @Composable
-private fun UtilitiesConfigListPrev() {
+private fun UtilitiesConfigPrev() {
     PreviewOf {
-        UtilitiesConfigList(isEnabled = { true }, update = { _, _ -> })
+        UtilitiesConfig(isEnabled = { true }, update = { _, _ -> })
     }
 }
 
 @Composable
-fun UtilitiesConfigList(
+internal fun UtilitiesConfig(
     isEnabled: (WidgetUtility) -> Boolean,
     update: (WidgetUtility, Boolean) -> Unit,
     modifier: Modifier = Modifier

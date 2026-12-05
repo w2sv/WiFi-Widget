@@ -1,4 +1,4 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,9 +25,10 @@ import com.w2sv.composed.ui.text.rememberStyledTextResource
 import com.w2sv.core.resources.R
 import com.w2sv.wifiwidget.ui.designsystem.DialogButton
 import com.w2sv.wifiwidget.ui.designsystem.InfoIcon
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
 
 @Composable
-fun PropertyInfoDialog(
+internal fun PropertyInfoDialog(
     data: WidgetConfigDialog.Info,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier

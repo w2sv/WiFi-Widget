@@ -1,9 +1,7 @@
-package com.w2sv.wifiwidget.ui.screen.widgetconfig.list
+package com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SegmentedButton
@@ -12,12 +10,10 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.w2sv.core.resources.R
@@ -29,7 +25,8 @@ import com.w2sv.kotlinutils.enumEntryByOrdinal
 import com.w2sv.wifiwidget.ui.designsystem.ElevatedCardWithHeader
 import com.w2sv.wifiwidget.ui.designsystem.SliderWithLabel
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigListTokens
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.dialog.WidgetConfigDialog
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigListDimens
 import com.w2sv.wifiwidget.ui.util.PreviewOf
 import kotlin.math.roundToInt
 
@@ -38,7 +35,7 @@ private object AppearanceConfigCardToken {
 }
 
 @Composable
-fun AppearanceConfigCard(
+internal fun AppearanceConfigCard(
     appearance: WidgetAppearance,
     updateAppearance: (WidgetAppearance.() -> WidgetAppearance) -> Unit,
     showDialog: (WidgetConfigDialog) -> Unit,
@@ -152,23 +149,5 @@ private fun BackgroundOpacitySliderRow(
             onValueChange = setOpacity,
             contentDescription = stringResource(id = R.string.background_opacity)
         )
-    }
-}
-
-@Composable
-fun LabelContentRow(
-    label: String,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit = {}
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
-    ) {
-        Text(label, modifier = Modifier.weight(0.4f), fontWeight = FontWeight.Medium)
-        Box(modifier = Modifier.weight(0.6f), contentAlignment = Alignment.Center) {
-            content()
-        }
     }
 }
