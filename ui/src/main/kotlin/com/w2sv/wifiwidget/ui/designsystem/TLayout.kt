@@ -1,9 +1,7 @@
 package com.w2sv.wifiwidget.ui.designsystem
 
-import androidx.annotation.FloatRange
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,284 +18,364 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstrainScope
+import androidx.constraintlayout.compose.ConstrainedLayoutReference
 import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.ConstraintLayoutBaseScope
+import androidx.constraintlayout.compose.ConstraintLayoutBaseScope.HorizontalAnchor
+import androidx.constraintlayout.compose.ConstraintLayoutBaseScope.VerticalAnchor
+import androidx.constraintlayout.compose.ConstraintLayoutScope
 import androidx.constraintlayout.compose.Dimension
+import com.w2sv.composed.ui.thenIf
 import com.w2sv.core.resources.R
 import com.w2sv.wifiwidget.ui.designsystem.theme.WifiWidgetTheme
 import com.w2sv.wifiwidget.ui.designsystem.theme.explanation
+import com.w2sv.wifiwidget.ui.util.BoxScopeComposable
 
-typealias BoxScopeComposable = @Composable BoxScope.() -> Unit
-
+/**
+ * Spacing between a slot's edges and their respective constraint anchors.
+ * Unlike padding, margins affect the slot's bounds and thus the positioning
+ * of other slots anchored to it.
+ */
 @Immutable
-data class Margins(val start: Dp = 0.dp, val top: Dp = 0.dp, val end: Dp = 0.dp, val bottom: Dp = 0.dp) {
-    companion object {
-        val empty = Margins()
+data class Margins(val start: Dp = 0.dp, val top: Dp = 0.dp, val end: Dp = 0.dp, val bottom: Dp = 0.dp)
+
+@DslMarker
+private annotation class TLayoutDsl
+
+data class SlotAnchors(
+    val start: VerticalAnchor? = null,
+    val end: VerticalAnchor? = null,
+    val top: HorizontalAnchor? = null,
+    val bottom: HorizontalAnchor? = null
+)
+
+/**
+ * Exposes the available layout references and the default anchors of the
+ * slot being configured, allowing individual constraints to be overridden.
+ */
+@TLayoutDsl
+class TLayoutAnchorScope internal constructor(
+    val parent: ConstrainedLayoutReference,
+    val leading: ConstrainedLayoutReference?,
+    val central: ConstrainedLayoutReference,
+    val trailing: ConstrainedLayoutReference?,
+    val below: ConstrainedLayoutReference?,
+    val topRowBottom: HorizontalAnchor,
+    val defaults: SlotAnchors
+)
+
+internal data class TLayoutSlot(
+    val modifier: Modifier,
+    val margins: Margins,
+    val anchors: TLayoutAnchorScope.() -> SlotAnchors,
+    val content: BoxScopeComposable
+)
+
+@TLayoutDsl
+class TLayoutScope internal constructor() {
+
+    internal var leadingSlot: TLayoutSlot? = null
+        private set
+
+    internal var centralSlot: TLayoutSlot? = null
+        private set
+
+    internal var trailingSlot: TLayoutSlot? = null
+        private set
+
+    internal var belowSlot: TLayoutSlot? = null
+        private set
+
+    fun leading(
+        modifier: Modifier = Modifier,
+        margins: Margins = Margins(),
+        anchors: TLayoutAnchorScope.() -> SlotAnchors = { defaults },
+        content: BoxScopeComposable
+    ) {
+        check(leadingSlot == null) { "Leading slot already declared" }
+        leadingSlot = TLayoutSlot(modifier, margins, anchors, content)
+    }
+
+    fun central(
+        modifier: Modifier = Modifier,
+        margins: Margins = Margins(),
+        anchors: TLayoutAnchorScope.() -> SlotAnchors = { defaults },
+        content: BoxScopeComposable
+    ) {
+        check(centralSlot == null) { "Central slot already declared" }
+        centralSlot = TLayoutSlot(modifier, margins, anchors, content)
+    }
+
+    fun trailing(
+        modifier: Modifier = Modifier,
+        margins: Margins = Margins(),
+        anchors: TLayoutAnchorScope.() -> SlotAnchors = { defaults },
+        content: BoxScopeComposable
+    ) {
+        check(trailingSlot == null) { "Trailing slot already declared" }
+        trailingSlot = TLayoutSlot(modifier, margins, anchors, content)
+    }
+
+    fun below(
+        modifier: Modifier = Modifier,
+        margins: Margins = Margins(),
+        anchors: TLayoutAnchorScope.() -> SlotAnchors = { defaults },
+        content: BoxScopeComposable
+    ) {
+        check(belowSlot == null) { "Below slot already declared" }
+        belowSlot = TLayoutSlot(modifier, margins, anchors, content)
     }
 }
 
 /**
- * End-anchoring applied to the below slot.
+ * Arranges a mandatory central slot alongside optional leading, trailing
+ * and below slots. Each slot can override its default anchoring.
  */
-enum class BelowEndAnchoring {
-    CentralEnd,
-    ParentEnd;
+@Composable
+fun TLayout(modifier: Modifier = Modifier, content: TLayoutScope.() -> Unit) {
+    val slots = TLayoutScope().apply(content)
 
-    companion object {
-        val Default get() = CentralEnd
+    val centralSlot = requireNotNull(slots.centralSlot) { "TLayout requires a central slot" }
+    val leadingSlot = slots.leadingSlot
+    val trailingSlot = slots.trailingSlot
+    val belowSlot = slots.belowSlot
+
+    ConstraintLayout(modifier = modifier) {
+        val refs = createTLayoutRefs(slots)
+
+        // leading
+        if (leadingSlot != null && refs.leading != null) {
+            LayoutSlot(
+                reference = refs.leading,
+                slot = leadingSlot,
+                anchorScope = {
+                    refs.anchorScope(
+                        parent = parent,
+                        defaults = SlotAnchors(
+                            start = parent.start,
+                            top = parent.top,
+                            bottom = refs.topRowBottom
+                        )
+                    )
+                }
+            )
+        }
+
+        // central
+        LayoutSlot(
+            reference = refs.central,
+            slot = centralSlot,
+            fillWidth = true,
+            anchorScope = {
+                refs.anchorScope(
+                    parent = parent,
+                    defaults = SlotAnchors(
+                        start = refs.leading?.end ?: parent.start,
+                        end = refs.trailing?.start ?: parent.end,
+                        top = parent.top,
+                        bottom = refs.topRowBottom
+                    )
+                )
+            }
+        )
+
+        // trailing
+        if (trailingSlot != null && refs.trailing != null) {
+            LayoutSlot(
+                reference = refs.trailing,
+                slot = trailingSlot,
+                anchorScope = {
+                    refs.anchorScope(
+                        parent = parent,
+                        defaults = SlotAnchors(
+                            start = refs.central.end,
+                            end = parent.end,
+                            top = parent.top,
+                            bottom = refs.topRowBottom
+                        )
+                    )
+                }
+            )
+        }
+
+        // below
+        if (belowSlot != null && refs.below != null) {
+            LayoutSlot(
+                reference = refs.below,
+                slot = belowSlot,
+                fillWidth = true,
+                anchorScope = {
+                    refs.anchorScope(
+                        parent = parent,
+                        defaults = SlotAnchors(
+                            start = refs.central.start,
+                            end = refs.central.end,
+                            top = refs.central.bottom,
+                            bottom = parent.bottom
+                        )
+                    )
+                }
+            )
+        }
     }
+}
+
+private data class TLayoutRefs(
+    val leading: ConstrainedLayoutReference?,
+    val central: ConstrainedLayoutReference,
+    val trailing: ConstrainedLayoutReference?,
+    val below: ConstrainedLayoutReference?,
+    val topRowBottom: HorizontalAnchor
+) {
+    fun anchorScope(parent: ConstrainedLayoutReference, defaults: SlotAnchors) =
+        TLayoutAnchorScope(
+            parent = parent,
+            leading = leading,
+            central = central,
+            trailing = trailing,
+            below = below,
+            topRowBottom = topRowBottom,
+            defaults = defaults
+        )
+}
+
+private fun ConstraintLayoutScope.createTLayoutRefs(slots: TLayoutScope): TLayoutRefs {
+    val (leading, central, trailing, below) = createRefs()
+
+    val leadingRef = leading.takeIf { slots.leadingSlot != null }
+    val trailingRef = trailing.takeIf { slots.trailingSlot != null }
+    val belowRef = below.takeIf { slots.belowSlot != null }
+
+    return TLayoutRefs(
+        leading = leadingRef,
+        central = central,
+        trailing = trailingRef,
+        below = belowRef,
+        topRowBottom = createBottomBarrier(
+            *listOfNotNull(leadingRef, central, trailingRef).toTypedArray()
+        )
+    )
 }
 
 @Composable
-fun TLayout(
-    central: BoxScopeComposable,
-    modifier: Modifier = Modifier,
-    leading: BoxScopeComposable? = null,
-    trailing: BoxScopeComposable? = null,
-    below: BoxScopeComposable? = null,
-    centralMargins: Margins = Margins.empty,
-    belowMargins: Margins = Margins.empty,
-    belowEndAnchoring: BelowEndAnchoring = BelowEndAnchoring.Default
+private fun ConstraintLayoutScope.LayoutSlot(
+    reference: ConstrainedLayoutReference,
+    slot: TLayoutSlot,
+    fillWidth: Boolean = false,
+    anchorScope: ConstrainScope.() -> TLayoutAnchorScope
 ) {
-    ConstraintLayout(modifier = modifier) {
-        val (leadingRef, centralRef, belowRef, trailingRef) = createRefs()
+    Box(
+        modifier = Modifier
+            .constrainAs(reference) {
+                val anchors = slot.anchors(anchorScope())
 
-        val hasLeading = leading != null
-        val hasTrailing = trailing != null
+                linkTo(anchors, slot.margins)
 
-        val topRowTop = createTopBarrier(leadingRef, centralRef, trailingRef)
-        val topRowBottom = createBottomBarrier(leadingRef, centralRef, trailingRef)
-
-        leading?.let {
-            Box(
-                modifier = Modifier.constrainAs(leadingRef) {
-                    start.linkTo(parent.start)
-                    linkTo(top = topRowTop, bottom = topRowBottom)
-                },
-                content = it
-            )
-        }
-
-        Box(
-            modifier = Modifier.constrainAs(centralRef) {
-                linkTo(
-                    top = topRowTop,
-                    bottom = topRowBottom,
-                    start = if (hasLeading) leadingRef.end else parent.start,
-                    end = if (hasTrailing) trailingRef.start else parent.end,
-                    margins = centralMargins
-                )
-                width = Dimension.fillToConstraints
-            },
-            content = central
-        )
-
-        trailing?.let {
-            Box(
-                modifier = Modifier.constrainAs(trailingRef) {
-                    linkTo(
-                        top = topRowTop,
-                        bottom = topRowBottom,
-                        start = centralRef.end,
-                        end = parent.end
-                    )
-                },
-                content = it
-            )
-        }
-
-        below?.let {
-            Box(
-                modifier = Modifier.constrainAs(belowRef) {
-                    linkTo(
-                        start = centralRef.start,
-                        end = when (belowEndAnchoring) {
-                            BelowEndAnchoring.CentralEnd -> centralRef.end
-                            BelowEndAnchoring.ParentEnd -> parent.end
-                        },
-                        top = centralRef.bottom,
-                        bottom = parent.bottom,
-                        margins = belowMargins
-                    )
+                // Filling the available width requires both horizontal
+                // positioning constraints to be present.
+                if (fillWidth && anchors.start != null && anchors.end != null) {
                     width = Dimension.fillToConstraints
-                },
-                content = it
-            )
-        }
-    }
+                }
+            }
+            .then(slot.modifier),
+        content = slot.content
+    )
 }
 
-private fun ConstrainScope.linkTo(
-    start: ConstraintLayoutBaseScope.VerticalAnchor,
-    top: ConstraintLayoutBaseScope.HorizontalAnchor,
-    end: ConstraintLayoutBaseScope.VerticalAnchor,
-    bottom: ConstraintLayoutBaseScope.HorizontalAnchor,
-    margins: Margins,
-    goneMargins: Margins = Margins.empty,
-    @FloatRange(from = 0.0, to = 1.0) horizontalBias: Float = 0.5f,
-    @FloatRange(from = 0.0, to = 1.0) verticalBias: Float = 0.5f
-) {
-    linkTo(
-        start = start,
-        end = end,
-        startMargin = margins.start,
-        endMargin = margins.end,
-        startGoneMargin = goneMargins.start,
-        endGoneMargin = goneMargins.end,
-        bias = horizontalBias
-    )
-    linkTo(
-        top = top,
-        bottom = bottom,
-        topMargin = margins.top,
-        bottomMargin = margins.bottom,
-        topGoneMargin = goneMargins.top,
-        bottomGoneMargin = goneMargins.bottom,
-        bias = verticalBias
-    )
+private fun ConstrainScope.linkTo(anchors: SlotAnchors, margins: Margins) {
+    anchors.start?.let { start.linkTo(it, margin = margins.start) }
+    anchors.end?.let { end.linkTo(it, margin = margins.end) }
+    anchors.top?.let { top.linkTo(it, margin = margins.top) }
+    anchors.bottom?.let { bottom.linkTo(it, margin = margins.bottom) }
 }
 
 @Preview
 @Composable
 private fun Complete() {
-    WifiWidgetTheme {
-        Surface {
-            TLayout(
-                modifier = Modifier.fillMaxWidth(),
-                central = {
-                    Text(
-                        text = stringResource(R.string.dynamic_colors),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                },
-                leading = { Icon(painterResource(R.drawable.ic_palette_24), contentDescription = null) },
-                trailing = {
-                    Switch(
-                        checked = true,
-                        onCheckedChange = {}
-                    )
-                },
-                below = {
-                    Text(
-                        text = stringResource(R.string.use_colors_derived_from_your_wallpaper),
-                        style = MaterialTheme.typography.explanation
-                    )
-                }
-            )
-        }
-    }
+    TLayoutPreview()
 }
 
 @Preview
 @Composable
 private fun BelowEndAnchoredToParent() {
-    WifiWidgetTheme {
-        Surface {
-            TLayout(
-                modifier = Modifier.fillMaxWidth(),
-                central = {
-                    Text(
-                        text = stringResource(R.string.dynamic_colors),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                },
-                leading = { Icon(painterResource(R.drawable.ic_palette_24), contentDescription = null) },
-                trailing = {
-                    Switch(
-                        checked = true,
-                        onCheckedChange = {}
-                    )
-                },
-                below = {
-                    Text(
-                        text = stringResource(R.string.use_colors_derived_from_your_wallpaper),
-                        style = MaterialTheme.typography.explanation,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color.Red)
-                    )
-                },
-                belowEndAnchoring = ParentEnd
-            )
-        }
-    }
+    TLayoutPreview(
+        belowAnchors = { defaults.copy(end = parent.end) },
+        highlightBelow = true
+    )
 }
 
 @Preview
 @Composable
 private fun WithoutTrailing() {
-    WifiWidgetTheme {
-        Surface {
-            TLayout(
-                modifier = Modifier.fillMaxWidth(),
-                central = {
-                    Text(
-                        text = stringResource(R.string.dynamic_colors),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                },
-                leading = { Icon(painterResource(R.drawable.ic_palette_24), contentDescription = null) },
-                below = {
-                    Text(
-                        text = stringResource(R.string.use_colors_derived_from_your_wallpaper),
-                        style = MaterialTheme.typography.explanation
-                    )
-                }
-            )
-        }
-    }
+    TLayoutPreview(showTrailing = false)
 }
 
 @Preview
 @Composable
 private fun WithoutLeading() {
-    WifiWidgetTheme {
-        Surface {
-            TLayout(
-                modifier = Modifier.fillMaxWidth(),
-                central = {
-                    Text(
-                        text = stringResource(R.string.dynamic_colors),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                },
-                trailing = {
-                    Switch(
-                        checked = true,
-                        onCheckedChange = {}
-                    )
-                },
-                below = {
-                    Text(
-                        text = stringResource(R.string.use_colors_derived_from_your_wallpaper),
-                        style = MaterialTheme.typography.explanation
-                    )
-                }
-            )
-        }
-    }
+    TLayoutPreview(showLeading = false)
 }
 
 @Preview
 @Composable
 private fun WithoutLeadingAndBelow() {
+    TLayoutPreview(
+        showLeading = false,
+        showBelow = false
+    )
+}
+
+@Composable
+private fun TLayoutPreview(
+    showLeading: Boolean = true,
+    showTrailing: Boolean = true,
+    showBelow: Boolean = true,
+    highlightBelow: Boolean = false,
+    belowAnchors: TLayoutAnchorScope.() -> SlotAnchors = { defaults }
+) {
     WifiWidgetTheme {
         Surface {
-            TLayout(
-                modifier = Modifier.fillMaxWidth(),
-                central = {
+            TLayout(modifier = Modifier.fillMaxWidth()) {
+                if (showLeading) {
+                    leading {
+                        Icon(
+                            painterResource(R.drawable.ic_palette_24),
+                            contentDescription = null
+                        )
+                    }
+                }
+
+                central {
                     Text(
                         text = stringResource(R.string.dynamic_colors),
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                },
-                trailing = {
-                    Switch(
-                        checked = true,
-                        onCheckedChange = {}
-                    )
                 }
-            )
+
+                if (showTrailing) {
+                    trailing {
+                        Switch(
+                            checked = true,
+                            onCheckedChange = {}
+                        )
+                    }
+                }
+
+                if (showBelow) {
+                    below(anchors = belowAnchors) {
+                        Text(
+                            text = stringResource(
+                                R.string.use_colors_derived_from_your_wallpaper
+                            ),
+                            style = MaterialTheme.typography.explanation,
+                            modifier = Modifier.thenIf(highlightBelow) {
+                                this
+                                    .fillMaxWidth()
+                                    .background(Color.Red)
+                            }
+                        )
+                    }
+                }
+            }
         }
     }
 }

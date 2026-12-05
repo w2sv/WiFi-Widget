@@ -14,9 +14,11 @@ import com.w2sv.domain.networking.RemoteNetworkData
 import com.w2sv.domain.wifiproperty.ResolvedWifiProperty
 import com.w2sv.domain.wifiproperty.Text
 import com.w2sv.domain.wifiproperty.WifiProperty
+import com.w2sv.domain.wifiproperty.WifiPropertyResolutionError
 import com.w2sv.domain.wifiproperty.WifiPropertyValue
 import com.w2sv.domain.wifiproperty.settings.IpSetting
 import com.w2sv.domain.wifiproperty.txt
+import com.w2sv.networking.connectivity.REDACTED_BSSID
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -77,6 +79,51 @@ class WifiPropertyResolverImplTest {
                     remoteNetworkData = RemoteNetworkData.empty
                 )
             )
+        }
+
+    @Test
+    fun `SSID resolution strips only paired surrounding quotes`() =
+        runTest {
+            val quoted = "Office \"East\""
+            val unwrapped = "Office \"East"
+            for ((reported, expected) in listOf("\"$quoted\"" to quoted, unwrapped to unwrapped)) {
+                every { connectionInfo.ssid } returns reported
+
+                val resolved = resolver()(
+                    enabledProperties = listOf(WifiProperty.SSID),
+                    enabledIpSettings = { emptyList() },
+                    remoteNetworkData = RemoteNetworkData.empty
+                )
+                assertEquals(listOf(WifiPropertyValue(expected.txt)), resolved.single().values)
+            }
+        }
+
+    @Test
+    fun `BSSID resolution exports canonical usable addresses and retains raw fallback values`() =
+        runTest {
+            val resolver = resolver()
+            for ((reported, expected) in listOf(" AA-BB-CC-DD-EE-FF " to "aa:bb:cc:dd:ee:ff", "invalid" to "invalid")) {
+                every { connectionInfo.bssid } returns reported
+
+                val resolved = resolver(listOf(WifiProperty.BSSID), { emptyList() }, RemoteNetworkData.empty)
+
+                assertEquals(listOf(WifiPropertyValue(expected.txt)), resolved.single().values)
+            }
+        }
+
+    @Test
+    fun `redacted BSSID resolution retains location errors`() =
+        runTest {
+            val resolver = resolver()
+            every { connectionInfo.bssid } returns REDACTED_BSSID
+
+            for ((enabled, expected) in listOf(true to WifiPropertyResolutionError.NoLocationAccessPermission, false to GpsDisabled)) {
+                locationEnabled = enabled
+
+                val resolved = resolver(listOf(WifiProperty.BSSID), { emptyList() }, RemoteNetworkData.empty)
+
+                assertEquals(expected, resolved.single().values.single().resolutionError)
+            }
         }
 
     @Test

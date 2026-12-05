@@ -1,5 +1,7 @@
 package com.w2sv.wifiwidget.storescreenshots.scenario.di
 
+import com.w2sv.domain.networking.AccessPointConnection
+import com.w2sv.domain.networking.AccessPointConnectionSource
 import com.w2sv.domain.networking.NetworkAvailabilitySnapshot
 import com.w2sv.domain.networking.NetworkAvailabilitySource
 import com.w2sv.domain.networking.RemoteNetworkDataRepository
@@ -11,6 +13,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
+import kotlinx.coroutines.flow.flowOf
 
 @Module
 @TestInstallIn(components = [SingletonComponent::class], replaces = [NetworkingBinderModule::class])
@@ -25,6 +28,14 @@ abstract class ScreenshotNetworkingModule {
     abstract fun remoteNetworkDataRepository(impl: ScreenshotRemoteNetworkDataRepository): RemoteNetworkDataRepository
 
     companion object {
+        @Provides
+        fun accessPointConnectionSource(): AccessPointConnectionSource =
+            object : AccessPointConnectionSource {
+                override fun snapshot() =
+                    AccessPointConnection.Unidentified(ssid = null)
+                override val connection = flowOf(snapshot())
+            }
+
         /** Screenshot fixtures represent accessible Wi-Fi without Battery Saver restrictions. */
         @Provides
         fun networkAvailabilitySource(): NetworkAvailabilitySource =

@@ -25,10 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.w2sv.composed.ui.platform.isLandscapeModeActive
 import com.w2sv.core.resources.R
+import com.w2sv.domain.networking.AccessPointConnection
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.wifiwidget.ui.designsystem.AppSnackbarHost
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.editing.ConfigEditState
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.editing.EditingFabButtonRow
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.AccessPointSheetPage
 import com.w2sv.wifiwidget.ui.util.PreviewOf
 import com.w2sv.wifiwidget.ui.util.PreviewScreens
 import kotlinx.coroutines.flow.emptyFlow
@@ -39,6 +41,8 @@ internal fun WidgetConfigScreen(
     updateConfig: UpdateWidgetConfig,
     configEditState: ConfigEditState,
     showDialog: (WidgetConfigDialog) -> Unit,
+    accessPointConnection: AccessPointConnection,
+    openAccessPointSheet: (AccessPointSheetPage) -> Unit,
     onBackButtonClick: () -> Unit,
     modifier: Modifier = Modifier,
     showCloseIcon: Boolean = false,
@@ -82,6 +86,8 @@ internal fun WidgetConfigScreen(
             config = config,
             updateConfig = updateConfig,
             showDialog = showDialog,
+            accessPointConnection = accessPointConnection,
+            openAccessPointSheet = openAccessPointSheet,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
@@ -104,6 +110,8 @@ private fun Prev() {
                 emptyFlow()
             ),
             showDialog = {},
+            accessPointConnection = AccessPointConnection.Disconnected,
+            openAccessPointSheet = {},
             onBackButtonClick = {},
             state = LazyListState(firstVisibleItemIndex = 0)
         )

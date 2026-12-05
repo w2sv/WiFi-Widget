@@ -6,9 +6,11 @@ import androidx.compose.ui.unit.dp
 import com.w2sv.core.resources.R as ResourcesR
 import com.w2sv.domain.networking.WifiStatus
 import com.w2sv.domain.widget.WidgetConfig
+import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.WifiProperty
 import com.w2sv.domain.wifiproperty.presentation.SubscriptableText
 import com.w2sv.domain.wifiproperty.presentation.WifiPropertyPresentation
+import com.w2sv.domain.wifiproperty.presentation.withAccessPointName
 import com.w2sv.widget.ui.state.FormattedRenderTime
 import com.w2sv.widget.ui.state.WidgetPresentationState
 import com.w2sv.widget.ui.state.WidgetPropertyRow
@@ -38,7 +40,7 @@ internal fun widgetPreviewState(
             rows = config
                 .enabledProperties
                 .filter { property -> property !is WifiProperty.IpProperty || config.enabledIpSettings(property).isNotEmpty() }
-                .map { property -> WidgetPropertyRow(property, property.samplePresentation(context)) }
+                .map { property -> WidgetPropertyRow(property, property.samplePresentation(context, config.accessPointNames)) }
         )
     } else {
         WidgetWifiState.Disconnected(status)
@@ -53,7 +55,7 @@ internal fun widgetPreviewState(
     )
 }
 
-private fun WifiProperty.samplePresentation(context: Context): WifiPropertyPresentation {
+private fun WifiProperty.samplePresentation(context: Context, names: AccessPointNames): WifiPropertyPresentation {
     val label = if (this is WifiProperty.IpProperty) {
         SubscriptableText(context.getString(ResourcesR.string.ip), context.getString(subscriptResId))
     } else {
@@ -84,9 +86,14 @@ private fun WifiProperty.samplePresentation(context: Context): WifiPropertyPrese
         WifiProperty.GUA -> "2001:db8::42"
         WifiProperty.PublicIp -> "203.0.113.24"
     }
-    return WifiPropertyPresentation(
+    val presentation = WifiPropertyPresentation(
         label = label,
         value = value,
         subValues = if (this == WifiProperty.SiteLocalIp) listOf("/24", "255.255.255.0") else emptyList()
     )
+    return if (this == WifiProperty.BSSID) {
+        presentation.withAccessPointName(names, context.resources)
+    } else {
+        presentation
+    }
 }

@@ -2,6 +2,8 @@ package com.w2sv.wifiwidget.ui.screen.widgetconfig
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.w2sv.domain.networking.AccessPointConnectionSource
+import com.w2sv.domain.networking.BssidParser
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.domain.widget.WidgetConfigDataSource
 import com.w2sv.domain.widget.WidgetManager
@@ -17,8 +19,19 @@ import slimber.log.e
 
 /** Manages reversible widget configuration editing and persistence. */
 @HiltViewModel
-class WidgetConfigViewModel @Inject constructor(dataSource: WidgetConfigDataSource, private val widgetManager: WidgetManager) :
-    ViewModel() {
+class WidgetConfigViewModel @Inject constructor(
+    dataSource: WidgetConfigDataSource,
+    private val widgetManager: WidgetManager,
+    accessPointConnectionSource: AccessPointConnectionSource,
+    internal val bssidParser: BssidParser
+) : ViewModel() {
+
+    internal val accessPointConnection = accessPointConnectionSource.connection
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(),
+            initialValue = accessPointConnectionSource.snapshot()
+        )
 
     val reversibleConfig = ReversibleStateFlow(
         scope = viewModelScope,

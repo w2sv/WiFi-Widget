@@ -1,5 +1,6 @@
 package com.w2sv.wifiwidget.ui.util
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -7,6 +8,7 @@ import androidx.compose.ui.tooling.preview.Devices.PHONE
 import androidx.compose.ui.tooling.preview.Devices.TABLET
 import androidx.compose.ui.tooling.preview.Preview
 import com.w2sv.wifiwidget.ui.LocalAppVersionName
+import com.w2sv.wifiwidget.ui.designsystem.LocalSnackbarHostState
 import com.w2sv.wifiwidget.ui.designsystem.theme.WifiWidgetTheme
 import com.w2sv.wifiwidget.ui.location.capability.access.LocalLocationAccessCapability
 import com.w2sv.wifiwidget.ui.location.capability.access.PreviewLocationAccessCapability
@@ -28,6 +30,7 @@ fun PreviewOf(
         CompositionLocalProvider(
             LocalAppVersionName provides "Preview",
             LocalLocationAccessCapability provides PreviewLocationAccessCapability(),
+            LocalSnackbarHostState provides SnackbarHostState(),
             content = content
         )
     }

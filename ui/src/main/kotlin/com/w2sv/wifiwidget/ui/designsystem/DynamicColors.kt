@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.w2sv.core.resources.R
+import com.w2sv.wifiwidget.ui.util.BoxScopeComposable
 
 @Composable
 fun ConfigureUseDynamicColors(
@@ -18,21 +19,20 @@ fun ConfigureUseDynamicColors(
     below: BoxScopeComposable? = null
 ) {
     val label = stringResource(R.string.dynamic_colors)
-    TLayout(
-        central = {
+    TLayout(modifier = modifier) {
+        central {
             Text(
                 text = label,
                 color = MaterialTheme.colorScheme.onSurface
             )
-        },
-        modifier = modifier,
-        trailing = {
+        }
+        trailing {
             Switch(
                 checked = useDynamicColors,
                 onCheckedChange = { toggleDynamicColors(it) },
                 modifier = Modifier.semantics { contentDescription = label }
             )
-        },
-        below = below
-    )
+        }
+        below?.let { below(content = it) }
+    }
 }

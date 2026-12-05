@@ -37,13 +37,13 @@ import com.w2sv.androidutils.os.dynamicColorsSupported
 import com.w2sv.androidutils.widget.showToast
 import com.w2sv.core.resources.R
 import com.w2sv.wifiwidget.ui.AppUrl
-import com.w2sv.wifiwidget.ui.designsystem.BoxScopeComposable
 import com.w2sv.wifiwidget.ui.designsystem.IconDefaults
 import com.w2sv.wifiwidget.ui.designsystem.Margins
 import com.w2sv.wifiwidget.ui.designsystem.TLayout
 import com.w2sv.wifiwidget.ui.designsystem.ThemeSelectionRow
 import com.w2sv.wifiwidget.ui.designsystem.theme.ThemeController
 import com.w2sv.wifiwidget.ui.designsystem.theme.explanation
+import com.w2sv.wifiwidget.ui.util.BoxScopeComposable
 import com.w2sv.wifiwidget.ui.util.VerticalAnimatedVisibility
 import com.w2sv.wifiwidget.ui.util.useDarkTheme
 
@@ -238,32 +238,28 @@ private fun DrawerRow(
     @StringRes explanationRes: Int? = null,
     trailing: BoxScopeComposable? = null
 ) {
-    TLayout(
-        modifier = modifier,
-        leading = {
+    TLayout(modifier = modifier) {
+        leading {
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(IconDefaults.SizeBig)
             )
-        },
-        central = {
+        }
+        central(margins = Margins(start = 16.dp)) {
             Text(
                 text = stringResource(labelRes),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1
             )
-        },
-        below = explanationRes?.let { res ->
-            {
-                Text(text = stringResource(res), style = MaterialTheme.typography.explanation)
-            }
-        },
-        trailing = trailing,
-        centralMargins = Margins(start = 16.dp)
-    )
+        }
+        explanationRes?.let { res ->
+            below { Text(text = stringResource(res), style = MaterialTheme.typography.explanation) }
+        }
+        trailing?.let { trailing(content = it) }
+    }
 }
 
 private fun Context.rateApp() {

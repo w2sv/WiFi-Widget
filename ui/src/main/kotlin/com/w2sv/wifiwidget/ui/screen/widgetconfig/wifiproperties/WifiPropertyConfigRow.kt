@@ -17,14 +17,17 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import com.w2sv.composed.material3.rememberSnackbarController
 import com.w2sv.composed.ui.thenIf
+import com.w2sv.domain.networking.AccessPointConnection
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.domain.wifiproperty.WifiProperty
 import com.w2sv.wifiwidget.ui.designsystem.LocalSnackbarHostState
 import com.w2sv.wifiwidget.ui.designsystem.NestedSettingsTokens
 import com.w2sv.wifiwidget.ui.designsystem.SegmentedListTokens
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigItemLayout
+import com.w2sv.wifiwidget.ui.designsystem.configlist.ExpandableListState
 import com.w2sv.wifiwidget.ui.designsystem.configlist.SegmentedConfigListTokens
 import com.w2sv.wifiwidget.ui.designsystem.configlist.SubSettings
+import com.w2sv.wifiwidget.ui.designsystem.configlist.rememberExpandableListState
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.UpdateWidgetConfig
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
 
@@ -34,9 +37,12 @@ internal fun WifiPropertyConfigRow(
     config: WidgetConfig,
     updateConfig: UpdateWidgetConfig,
     showDialog: (WidgetConfigDialog) -> Unit,
+    accessPointConnection: AccessPointConnection,
+    openAccessPointSheet: (AccessPointSheetPage) -> Unit,
     index: Int,
     isDragging: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    expansionState: ExpandableListState? = null
 ) {
     val elevation by animateDpAsState(
         targetValue = if (isDragging) {
@@ -62,7 +68,10 @@ internal fun WifiPropertyConfigRow(
             property = property,
             config = config,
             updateConfig = updateConfig,
-            showDialog = showDialog
+            showDialog = showDialog,
+            accessPointConnection = accessPointConnection,
+            openAccessPointSheet = openAccessPointSheet,
+            expansionState = expansionState
         )
     }
 }
@@ -72,7 +81,10 @@ private fun WifiPropertyConfigContent(
     property: WifiProperty,
     config: WidgetConfig,
     updateConfig: UpdateWidgetConfig,
-    showDialog: (WidgetConfigDialog) -> Unit
+    showDialog: (WidgetConfigDialog) -> Unit,
+    accessPointConnection: AccessPointConnection,
+    openAccessPointSheet: (AccessPointSheetPage) -> Unit,
+    expansionState: ExpandableListState?
 ) {
     val scope = rememberCoroutineScope()
     val snackbarController = rememberSnackbarController(LocalSnackbarHostState.current)
@@ -84,6 +96,30 @@ private fun WifiPropertyConfigContent(
         scope,
         snackbarController
     )
+
+    val expandedContent: (@Composable () -> Unit)? = if (property == WifiProperty.BSSID) {
+        {
+            BssidSettings(
+                names = config.accessPointNames,
+                accessPointConnection = accessPointConnection,
+                openAccessPointSheet = openAccessPointSheet
+            )
+        }
+    } else {
+        subSettings?.let { elements ->
+            {
+                val modifier = Modifier.padding(
+                    bottom = NestedSettingsTokens.bottomMargin
+                )
+
+                if (property is WifiProperty.IpProperty) {
+                    IpSubSettings(elements = elements, modifier = modifier)
+                } else {
+                    SubSettings(elements = elements, modifier = modifier)
+                }
+            }
+        }
+    }
 
     ConfigItemLayout(
         item = wifiPropertyConfigItem(
@@ -99,19 +135,15 @@ private fun WifiPropertyConfigContent(
         expandButtonModifier = Modifier.thenIf(property is WifiProperty.IpProperty) {
             testTag("expand_ip_settings_${property.labelRes}")
         },
-        expandedContent = subSettings?.let { elements ->
-            {
-                val modifier = Modifier.padding(
-                    bottom = NestedSettingsTokens.bottomMargin
-                )
-
-                if (property is WifiProperty.IpProperty) {
-                    IpSubSettings(elements = elements, modifier = modifier)
-                } else {
-                    SubSettings(elements = elements, modifier = modifier)
-                }
-            }
-        }
+        expansionState = if (expandedContent != null) {
+            expansionState ?: rememberExpandableListState(
+                isPropertyEnabled = config.propertyConfig(property).isEnabled,
+                allowCollapsing = true
+            )
+        } else {
+            null
+        },
+        expandedContent = expandedContent
     )
 }
 

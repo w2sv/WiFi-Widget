@@ -32,7 +32,8 @@ class ScreenshotWifiStateProvider @Inject constructor(
                 presentationProvider(
                     enabledProperties = config.enabledProperties,
                     enabledIpSettings = config::enabledIpSettings,
-                    remoteNetworkData = RemoteNetworkData.empty
+                    remoteNetworkData = RemoteNetworkData.empty,
+                    accessPointNames = config.accessPointNames
                 )
             }
         )

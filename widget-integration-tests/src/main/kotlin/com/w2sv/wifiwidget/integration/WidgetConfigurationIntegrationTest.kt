@@ -1,15 +1,30 @@
 package com.w2sv.wifiwidget.integration
 
+import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.Intent
+import android.widget.EditText
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiObject2
 import androidx.work.WorkInfo
+import com.w2sv.domain.networking.AccessPointConnection
+import com.w2sv.domain.networking.AccessPointConnectionSource
 import com.w2sv.domain.networking.RemoteRefreshResult
 import com.w2sv.domain.widget.WidgetUtility
+import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.WifiProperty
 import com.w2sv.wifiwidget.integration.environment.WidgetWorkEnvironment
 import com.w2sv.wifiwidget.integration.environment.http.TestRemoteHttpResponses
 import com.w2sv.wifiwidget.integration.environment.widgetConfig
 import com.w2sv.wifiwidget.testing.launcher.GridCells
+import com.w2sv.wifiwidget.testing.launcher.LauncherDevice
+import com.w2sv.wifiwidget.ui.WidgetConfigActivity
 import dagger.hilt.android.testing.HiltAndroidTest
+import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,6 +34,81 @@ import org.junit.runner.RunWith
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class WidgetConfigurationIntegrationTest : WidgetIntegrationTestBase() {
+    @Inject lateinit var accessPointConnectionSource: AccessPointConnectionSource
+
+    @Test
+    fun `applying an access point name and removing it updates the pinned widget`() {
+        val device = LauncherDevice()
+        val automation = device.instrumentation.uiAutomation
+        automation.grantRuntimePermission(device.appPackage, Manifest.permission.ACCESS_COARSE_LOCATION)
+        automation.grantRuntimePermission(device.appPackage, Manifest.permission.ACCESS_FINE_LOCATION)
+        automation.grantRuntimePermission(device.appPackage, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        val accessPoint = device.awaitValue("identifiable Wi-Fi access point") {
+            accessPointConnectionSource.snapshot() as? AccessPointConnection.Identified
+        }
+        val bssid = accessPoint.bssid
+        val name = "Test access point"
+        env.setConfig(widgetConfig(WifiProperty.BSSID).withDisabledPropertiesAtEnd())
+        val widgetId = env.launcher.pinWidget()
+        with(env.launcher) {
+            awaitWidgetText(bssid.value)
+            await("raw BSSID label") { widgetHasLabel("BSSID") }
+        }
+
+        device.editAccessPointNames(widgetId, AccessPointNames.Empty.with(bssid, name, accessPoint.ssid)) {
+            findConfigItem(By.text("Name current access point")).click()
+            find(By.clazz(EditText::class.java)).text = name
+            find(By.text("Save")).click()
+        }
+        with(env.launcher) {
+            awaitWidgetText(name)
+            await("named access point with its BSSID") {
+                widgetHasLabel("Access point") && widgetHasText(name) && widgetHasText(bssid.value)
+            }
+        }
+
+        device.editAccessPointNames(widgetId, AccessPointNames.Empty) {
+            findConfigItem(By.text("Manage")).click()
+            find(By.desc("Remove name for $name")).click()
+            find(By.text("No access point names yet."))
+            ui.pressBack()
+        }
+        with(env.launcher) {
+            awaitWidgetText(bssid.value)
+            await("raw BSSID restored after name removal") {
+                widgetHasLabel("BSSID") && widgetHasText(bssid.value) && widgetTextAbsent(name)
+            }
+        }
+    }
+
+    private fun LauncherDevice.editAccessPointNames(
+        widgetId: Int,
+        expected: AccessPointNames,
+        edit: LauncherDevice.() -> Unit
+    ) {
+        val intent = Intent(instrumentation.targetContext, WidgetConfigActivity::class.java)
+            .setAction(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+        ActivityScenario.launch<WidgetConfigActivity>(intent).use {
+            findConfigItem(By.desc("Expand BSSID settings.").enabled(true)).click()
+            edit()
+            find(By.text("Apply")).click()
+            find(By.text("Updated widget configuration."))
+            assertEquals(expected, env.configSource.blockingSnapshot().accessPointNames)
+        }
+    }
+
+    private fun LauncherDevice.find(selector: BySelector): UiObject2 =
+        awaitValue(selector.toString()) { ui.findObject(selector) }
+
+    private fun LauncherDevice.findConfigItem(selector: BySelector): UiObject2 =
+        awaitValue(selector.toString()) {
+            ui.findObject(selector) ?: run {
+                ui.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.3f)
+                null
+            }
+        }
+
     /**
      * When only local presentation settings change, the pinned widget should reflect the persisted
      * configuration without fetching remote data or scheduling immediate work. This keeps ordinary
