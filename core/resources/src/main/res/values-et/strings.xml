@@ -1,3 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">WiFi Widget</string>
+    <string name="pin">Tõsta vidin esile</string>
+    <string name="pinned_widget">Vidin on tõstetud esile.</string>
+    <string name="open_navigation_drawer">Ava menüü</string>
+    <string name="close">Sulge</string>
+    <string name="cancel">Katkesta</string>
+    <string name="apply">Rakenda</string>
+    <string name="source">Lähtekood</string>
+    <string name="privacy_policy">Andmekaitsepõhimõtted</string>
+    <string name="rate">Hinda rakendust</string>
+    <string name="share">Jaga</string>
 </resources>
