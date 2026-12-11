@@ -5,8 +5,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import com.w2sv.domain.networking.AccessPointConnection
@@ -18,13 +23,13 @@ import com.w2sv.wifiwidget.ui.screen.widgetconfig.utilities.UtilitiesConfig
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.AccessPointSheetPage
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.WifiPropertiesConfigHeader
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.reorderableWifiPropertyItems
-import com.w2sv.wifiwidget.ui.util.PreviewOf
+import com.w2sv.wifiwidget.ui.util.WifiWidgetPreview
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @Preview(showBackground = true)
 @Composable
 private fun Prev() {
-    PreviewOf {
+    WifiWidgetPreview {
         WidgetConfigList(
             rememberLazyListState(),
             WidgetConfig.default,
@@ -52,10 +57,15 @@ internal fun WidgetConfigList(
         val destination = propertyByKey.getValue(to.key as Int)
         updateConfig { withMovedSupportedProperty(source, destination) }
     }
+    var lastPlacedPropertyOrder by remember(state) { mutableStateOf(config.supportedProperties) }
+    val hasPendingReorder = config.supportedProperties != lastPlacedPropertyOrder
 
     LazyColumn(
         state = state,
-        modifier = modifier.testTag("widget_config_list"),
+        modifier = modifier
+            .testTag("widget_config_list")
+            // Acknowledge the order after placement so the layout can start the reorder animation.
+            .onPlaced { lastPlacedPropertyOrder = config.supportedProperties },
         horizontalAlignment = Alignment.CenterHorizontally,
         contentPadding = WidgetConfigListDimens.screenContentPadding,
         userScrollEnabled = !reorderableState.isAnyItemDragging
@@ -80,7 +90,8 @@ internal fun WidgetConfigList(
             showDialog = showDialog,
             accessPointConnection = accessPointConnection,
             openAccessPointSheet = openAccessPointSheet,
-            reorderableState = reorderableState
+            reorderableState = reorderableState,
+            animateReorderPlacement = hasPendingReorder
         )
         item(key = "utilities") {
             UtilitiesConfig(

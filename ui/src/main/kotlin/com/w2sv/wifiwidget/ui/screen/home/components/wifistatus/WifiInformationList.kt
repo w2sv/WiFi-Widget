@@ -38,7 +38,7 @@ import com.w2sv.core.resources.R
 import com.w2sv.domain.networking.WifiStatus
 import com.w2sv.domain.wifiproperty.WifiPropertyResolutionError
 import com.w2sv.domain.wifiproperty.presentation.WifiPropertyPresentation
-import com.w2sv.wifiwidget.ui.designsystem.SegmentedListTokens
+import com.w2sv.wifiwidget.ui.designsystem.SegmentedListItemTokens
 import com.w2sv.wifiwidget.ui.screen.home.HomeScreenTokens
 import com.w2sv.wifiwidget.ui.screen.home.model.wifistate.WifiState
 import com.w2sv.wifiwidget.ui.util.toAnnotatedString
@@ -84,7 +84,7 @@ private fun WifiStatusSegment(status: WifiStatus, segmentCount: Int) {
             leadingContentColor = MaterialTheme.colorScheme.primary,
             trailingContentColor = MaterialTheme.colorScheme.onSecondaryContainer
         ),
-        elevation = ListItemDefaults.elevation(SegmentedListTokens.defaultElevation),
+        elevation = ListItemDefaults.elevation(SegmentedListItemTokens.defaultElevation),
         leadingContent = {
             Crossfade(targetState = status) { displayedStatus ->
                 Icon(
@@ -113,9 +113,9 @@ private fun WifiPropertyList(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        modifier = modifier.padding(top = SegmentedListTokens.itemSpacing),
+        modifier = modifier.padding(top = ListItemDefaults.SegmentedGap),
         contentPadding = PaddingValues(bottom = HomeScreenTokens.scrollContentBottomPadding),
-        verticalArrangement = Arrangement.spacedBy(SegmentedListTokens.itemSpacing)
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
         itemsIndexed(
             items = presentations,
@@ -147,8 +147,8 @@ private fun LazyItemScope.WifiPropertySegment(
         WifiPropertyResolutionError.BatterySaverRestricted -> null
     }
     val shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = segmentCount)
-    val colors = SegmentedListTokens.colors()
-    val elevation = ListItemDefaults.elevation(SegmentedListTokens.defaultElevation)
+    val colors = SegmentedListItemTokens.colors()
+    val elevation = ListItemDefaults.elevation(SegmentedListItemTokens.defaultElevation)
     val itemModifier = Modifier.fillMaxWidth().animateItem()
     // Preserve the value animation when the row switches between clickable and non-clickable overloads.
     val propertyContent = remember {

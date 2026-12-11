@@ -2,7 +2,7 @@ package com.w2sv.wifiwidget.storescreenshots
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -162,7 +162,7 @@ class InAppScreenshotTest {
         openConfiguration()
         composeRule.onNodeWithTag("widget_config_list").performScrollToIndex(0)
         composeRule.onNodeWithTag("appearance_section").assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(com.w2sv.core.resources.R.string.custom)).assertIsSelected()
+        composeRule.onNodeWithText(context.getString(com.w2sv.core.resources.R.string.custom)).assertIsOn()
     }
 
     private fun showProperties(scenario: ScreenshotScenario) {
@@ -181,7 +181,7 @@ class InAppScreenshotTest {
         val firstProperty = scenario.widgetConfig.enabledProperties.first()
         val firstIpProperty = scenario.widgetConfig.enabledProperties.filterIsInstance<WifiProperty.IpProperty>().first()
         composeRule.onNodeWithTag("wifi_property_${firstProperty.labelRes}").assertIsDisplayed()
-        composeRule.onNodeWithTag("expand_ip_settings_${firstIpProperty.labelRes}").performClick()
+        composeRule.onNodeWithTag("wifi_property_${firstIpProperty.labelRes}").performClick()
         composeRule.onNodeWithText(context.getString(firstIpProperty.settings.first().labelRes)).assertIsDisplayed()
     }
 }

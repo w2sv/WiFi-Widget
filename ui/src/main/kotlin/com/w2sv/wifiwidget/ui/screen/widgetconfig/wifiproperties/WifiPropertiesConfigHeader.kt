@@ -20,12 +20,12 @@ import com.w2sv.wifiwidget.ui.designsystem.MoreIconButtonWithDropdownMenu
 import com.w2sv.wifiwidget.ui.designsystem.SupportingTextWithInfoIcon
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.UpdateWidgetConfig
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigListDimens
-import com.w2sv.wifiwidget.ui.util.PreviewOf
+import com.w2sv.wifiwidget.ui.util.WifiWidgetPreview
 
 @Preview(showBackground = true)
 @Composable
 private fun Prev() {
-    PreviewOf {
+    WifiWidgetPreview {
         WifiPropertiesConfigHeader(
             WidgetConfig.default,
             {}
