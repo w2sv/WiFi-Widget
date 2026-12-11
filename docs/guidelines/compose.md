@@ -24,3 +24,19 @@ These guidelines apply to the application's Compose UI. Follow [Kotlin guideline
 
 - Preserve existing appearance, interactions, accessibility, animations, and navigation behavior during structural refactors unless changes are explicitly requested.
 - Preserve established component responsibilities and public APIs where practical. Refactor internal implementations without unnecessarily expanding the scope of changes.
+
+## Visual verification
+
+Use the official Android CLI to inspect Compose previews
+when implementing or modifying UI components.
+
+- Discover previews using `android preview list`.
+- Render relevant previews from the repository root using `android preview render` with `--output compose-previews`.
+- Use `--daemon` for iterative rendering.
+- Inspect the generated PNG images directly.
+- Export component trees when investigating layout issues.
+- Verify relevant UI states and theme variants.
+- Iterate on the implementation based on rendered results.
+- Keep generated preview artifacts outside version control.
+- Report rendering failures rather than claiming visual
+  verification without inspecting the rendered output.
