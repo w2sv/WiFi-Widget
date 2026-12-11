@@ -5,12 +5,11 @@ import com.w2sv.domain.WithLabel
 
 data class ConfigItem(
     val property: WithLabel,
-    val isChecked: () -> Boolean,
+    val isChecked: Boolean,
     /** Returns false when the change is rejected and the row should show shake feedback. */
     val trySetChecked: (Boolean) -> Boolean,
     @StringRes val supportingTextRes: Int? = null,
-    val showInfoDialog: (() -> Unit)? = null,
-    val show: () -> Boolean = { true }
+    val showInfoDialog: (() -> Unit)? = null
 )
 
 fun makeTrySetChecked(

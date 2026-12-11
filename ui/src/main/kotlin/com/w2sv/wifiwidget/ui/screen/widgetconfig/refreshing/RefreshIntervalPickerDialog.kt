@@ -1,46 +1,59 @@
 package com.w2sv.wifiwidget.ui.screen.widgetconfig.refreshing
 
-import androidx.compose.animation.CapturedAnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.w2sv.common.time.minutes
 import com.w2sv.core.resources.R
 import com.w2sv.wheelpicker.WheelPicker
 import com.w2sv.wheelpicker.WheelPickerState
 import com.w2sv.wheelpicker.rememberWheelPickerState
-import com.w2sv.wifiwidget.ui.designsystem.ConfigurationDialog
+import com.w2sv.wifiwidget.ui.designsystem.ApplyCancelDialog
+import com.w2sv.wifiwidget.ui.util.PreviewOf
+import com.w2sv.wifiwidget.ui.util.VerticalAnimatedVisibility
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
-import slimber.log.i
+
+@Preview(name = "Refresh interval picker", widthDp = 360, heightDp = 560)
+@Preview(name = "Refresh interval picker · narrow, large type", widthDp = 320, heightDp = 420, fontScale = 1.5f, uiMode = UI_MODE_NIGHT_YES)
+@Composable
+private fun RefreshIntervalPickerPreview() {
+    PreviewOf(useDarkTheme = isSystemInDarkTheme()) {
+        RefreshIntervalPickerDialog(interval = 75.minutes, setInterval = {}, onDismissRequest = {})
+    }
+}
+
+@Preview(name = "Refresh interval below minimum", widthDp = 320, heightDp = 520, fontScale = 1.5f, uiMode = UI_MODE_NIGHT_YES)
+@Composable
+private fun InvalidRefreshIntervalPickerPreview() {
+    PreviewOf(useDarkTheme = isSystemInDarkTheme()) {
+        RefreshIntervalPickerDialog(interval = 14.minutes, setInterval = {}, onDismissRequest = {})
+    }
+}
 
 @Composable
 internal fun RefreshIntervalPickerDialog(
@@ -49,98 +62,47 @@ internal fun RefreshIntervalPickerDialog(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var configuredInterval by remember(interval) {
-        mutableStateOf(interval)
-    }
-    var isInvalidSelection by rememberSaveable {
-        mutableStateOf(false)
-    }
+    val hours = rememberWheelPickerState(itemCount = 24, startIndex = interval.inWholeHours.toInt())
+    val minutes = rememberWheelPickerState(itemCount = 60, startIndex = interval.minutes)
+    val selectedInterval = hours.selectedIndex.hours + minutes.selectedIndex.minutes
+    val isValid = selectedInterval >= 15.minutes
 
-    ConfigurationDialog(
-        onDismissRequest = onDismissRequest,
-        onApplyButtonPress = {
-            setInterval(configuredInterval)
+    ApplyCancelDialog(
+        onDismiss = onDismissRequest,
+        onApply = {
+            setInterval(selectedInterval)
             onDismissRequest()
         },
-        applyButtonEnabled = !isInvalidSelection && configuredInterval != interval,
+        applyButtonEnabled = isValid && selectedInterval != interval,
         title = stringResource(R.string.refresh_interval),
         modifier = modifier
     ) {
-        val hourPickerState = rememberWheelPickerState(
-            itemCount = 24,
-            startIndex = configuredInterval.inWholeHours.toInt(),
-            unfocusedItemCountToEitherSide = 2
-        )
-        val minutePickerState =
-            rememberWheelPickerState(
-                itemCount = 60,
-                startIndex = configuredInterval.minutes,
-                unfocusedItemCountToEitherSide = 2
-            )
-
-        LaunchedEffect(hourPickerState.snappedIndex, minutePickerState.snappedIndex) {
-            i { "${hourPickerState.snappedIndex} ${minutePickerState.snappedIndex}" }
-
-            isInvalidSelection = hourPickerState.snappedIndex == 0 && minutePickerState.snappedIndex < 15
-            if (!isInvalidSelection) {
-                configuredInterval = hourPickerState.snappedIndex.hours + minutePickerState.snappedIndex.minutes
-            }
-        }
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            WheelPickerRow(
-                hourWheelPickerState = hourPickerState,
-                minuteWheelPickerState = minutePickerState,
-                modifier = Modifier.fillMaxWidth()
-            )
-            CapturedAnimatedVisibility(
-                visible = isInvalidSelection,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    modifier = Modifier.fillMaxWidth(0.9f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Warning,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Text(
-                        text = stringResource(R.string.interval_shorter_than_15_minutes_not_possible),
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            }
-        }
+        WheelPickerRow(hours = hours, minutes = minutes)
+        InvalidIntervalWarning(visible = !isValid)
     }
 }
 
+private val WheelPickerState.selectedIndex: Int
+    get() = if (layoutInfo.totalItemsCount == 0) {
+        snappedIndex % itemCount
+    } else {
+        // The library can publish a snap before the dialog's list has reached its initial position.
+        (firstVisibleItemIndex + unfocusedItemCountToEitherSide) % itemCount
+    }
+
 @Composable
-private fun WheelPickerRow(
-    hourWheelPickerState: WheelPickerState,
-    minuteWheelPickerState: WheelPickerState,
-    modifier: Modifier = Modifier
-) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            TimeWheelPicker(state = hourWheelPickerState, unitText = "h")
-            Spacer(modifier = Modifier.width(14.dp))
-            TimeWheelPicker(state = minuteWheelPickerState, unitText = "m")
+private fun WheelPickerRow(hours: WheelPickerState, minutes: WheelPickerState) {
+    val itemWidth = with(LocalDensity.current) { (24.sp.toDp() * 2).coerceAtLeast(56.dp) }
+    val itemSize = DpSize(itemWidth, 42.dp)
+    Box(modifier = Modifier.fillMaxWidth().wrapContentWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TimeWheelPicker(state = hours, unit = "h", itemSize = itemSize)
+            TimeWheelPicker(state = minutes, unit = "m", itemSize = itemSize)
         }
-        Box(
+        Spacer(
             modifier = Modifier
-                .width(102.dp)
+                .matchParentSize()
+                .wrapContentHeight()
                 .height(itemSize.height)
                 .border(
                     width = 1.dp,
@@ -152,16 +114,44 @@ private fun WheelPickerRow(
 }
 
 @Composable
-private fun TimeWheelPicker(state: WheelPickerState, unitText: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        WheelPicker(
-            state = state,
-            itemSize = itemSize
-        ) {
-            Text(text = it.toString())
+private fun TimeWheelPicker(
+    state: WheelPickerState,
+    unit: String,
+    itemSize: DpSize
+) {
+    WheelPicker(
+        state = state,
+        itemSize = itemSize,
+        focusBoxOverlay = { modifier ->
+            Box(
+                modifier = modifier.fillMaxWidth().padding(end = 4.dp),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Text(text = unit)
+            }
         }
-        Text(text = unitText)
+    ) {
+        Text(text = it.toString(), modifier = Modifier.padding(end = 16.dp), maxLines = 1)
     }
 }
 
-private val itemSize = DpSize(24.dp, 42.dp)
+@Composable
+private fun InvalidIntervalWarning(visible: Boolean) {
+    VerticalAnimatedVisibility(visible = visible) {
+        Row(
+            modifier = Modifier.fillMaxWidth(0.9f),
+            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.Warning,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error
+            )
+            Text(
+                text = stringResource(R.string.interval_shorter_than_15_minutes_not_possible),
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+    }
+}

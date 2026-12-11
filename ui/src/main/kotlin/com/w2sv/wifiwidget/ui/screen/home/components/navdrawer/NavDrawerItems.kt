@@ -37,7 +37,6 @@ import com.w2sv.androidutils.os.dynamicColorsSupported
 import com.w2sv.androidutils.widget.showToast
 import com.w2sv.core.resources.R
 import com.w2sv.wifiwidget.ui.AppUrl
-import com.w2sv.wifiwidget.ui.designsystem.IconDefaults
 import com.w2sv.wifiwidget.ui.designsystem.Margins
 import com.w2sv.wifiwidget.ui.designsystem.TLayout
 import com.w2sv.wifiwidget.ui.designsystem.ThemeSelectionRow
@@ -244,7 +243,7 @@ private fun DrawerRow(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(IconDefaults.SizeBig)
+                modifier = Modifier.size(28.dp)
             )
         }
         central(margins = Margins(start = 16.dp)) {

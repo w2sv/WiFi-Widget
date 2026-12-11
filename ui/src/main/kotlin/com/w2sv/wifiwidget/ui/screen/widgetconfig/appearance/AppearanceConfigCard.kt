@@ -1,17 +1,12 @@
 package com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance
 
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,16 +18,12 @@ import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.domain.widget.WifiPropertyValueAlignment
 import com.w2sv.kotlinutils.enumEntryByOrdinal
 import com.w2sv.wifiwidget.ui.designsystem.ElevatedCardWithHeader
-import com.w2sv.wifiwidget.ui.designsystem.SliderWithLabel
+import com.w2sv.wifiwidget.ui.designsystem.SingleChoiceConnectedButtonGroup
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigListTokens
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigListDimens
 import com.w2sv.wifiwidget.ui.util.PreviewOf
 import kotlin.math.roundToInt
-
-private object AppearanceConfigCardToken {
-    val paddingHorizontal = 16.dp
-}
 
 @Composable
 internal fun AppearanceConfigCard(
@@ -48,7 +39,7 @@ internal fun AppearanceConfigCard(
         innerPadding = WidgetConfigListDimens.sectionCardInnerPadding
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = AppearanceConfigCardToken.paddingHorizontal),
+            modifier = Modifier.padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(ConfigListTokens.itemSpacing)
         ) {
             ConfigureColoring(
@@ -56,98 +47,80 @@ internal fun AppearanceConfigCard(
                 update = { updateAppearance { copy(coloring = it) } },
                 showDialog = showDialog
             )
-            BackgroundOpacitySliderRow(
+            BackgroundOpacitySetting(
                 opacity = appearance.backgroundOpacity,
-                setOpacity = { updateAppearance { copy(backgroundOpacity = it) } },
-                modifier = Modifier.fillMaxWidth()
+                setOpacity = { updateAppearance { copy(backgroundOpacity = it) } }
             )
-            FontSizeSliderRow(
+            FontSizeSetting(
                 fontSize = appearance.fontSize,
-                setFontSize = { updateAppearance { copy(fontSize = it) } },
-                modifier = Modifier.fillMaxWidth()
+                setFontSize = { updateAppearance { copy(fontSize = it) } }
             )
             ConfigurePropertyValueAlignment(
                 alignment = appearance.propertyValueAlignment,
-                update = { updateAppearance { copy(propertyValueAlignment = it) } },
-                modifier = Modifier.fillMaxWidth()
+                update = { updateAppearance { copy(propertyValueAlignment = it) } }
             )
         }
     }
 }
 
-@Preview
+@Preview(name = "Theme", widthDp = 360)
+@Preview(name = "Theme · narrow, large type", widthDp = 320, fontScale = 1.5f, uiMode = UI_MODE_NIGHT_YES)
 @Composable
-private fun Prev() {
-    PreviewOf {
+private fun PresetAppearancePreview() {
+    PreviewOf(useDarkTheme = isSystemInDarkTheme()) {
         AppearanceConfigCard(WidgetConfig.default.appearance, {}, {})
     }
 }
 
+@Preview(name = "Custom", widthDp = 360)
+@Preview(name = "Custom · narrow, large type", widthDp = 320, fontScale = 1.5f, uiMode = UI_MODE_NIGHT_YES)
 @Composable
-private fun ConfigurePropertyValueAlignment(
-    alignment: WifiPropertyValueAlignment,
-    update: (WifiPropertyValueAlignment) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    LabelContentRow(
-        label = stringResource(R.string.value_alignment),
-        modifier = modifier
-    ) {
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            WifiPropertyValueAlignment.entries.forEach {
-                SegmentedButton(
-                    selected = it == alignment,
-                    onClick = { update(it) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = it.ordinal,
-                        count = WifiPropertyValueAlignment.entries.size
-                    )
-                ) {
-                    Text(it.name)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FontSizeSliderRow(
-    fontSize: FontSize,
-    setFontSize: (FontSize) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    LabelContentRow(
-        label = stringResource(id = R.string.font_size),
-        modifier = modifier
-    ) {
-        val resources = LocalResources.current
-        SliderWithLabel(
-            value = fontSize.ordinal.toFloat(),
-            steps = FontSize.entries.size - 2,
-            makeLabel = { resources.getString(enumEntryByOrdinal<FontSize>(it.roundToInt()).labelRes) },
-            onValueChange = { setFontSize(enumEntryByOrdinal(it.roundToInt())) },
-            contentDescription = stringResource(id = R.string.font_size),
-            valueRange = remember { 0f.rangeTo((FontSize.entries.size - 1).toFloat()) }
+private fun CustomAppearancePreview() {
+    val appearance = WidgetConfig.default.appearance
+    PreviewOf(useDarkTheme = isSystemInDarkTheme()) {
+        AppearanceConfigCard(
+            appearance.copy(
+                coloring = appearance.coloring.copy(useCustom = true),
+                backgroundOpacity = 0.6f,
+                fontSize = FontSize.VeryLarge
+            ),
+            {},
+            {}
         )
     }
 }
 
 @Composable
-private fun BackgroundOpacitySliderRow(
-    opacity: Float,
-    setOpacity: (Float) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    LabelContentRow(
+private fun ConfigurePropertyValueAlignment(alignment: WifiPropertyValueAlignment, update: (WifiPropertyValueAlignment) -> Unit) {
+    AppearanceSetting(label = stringResource(R.string.value_alignment)) {
+        SingleChoiceConnectedButtonGroup(
+            options = WifiPropertyValueAlignment.entries,
+            selectedOption = alignment,
+            label = { stringResource(it.labelRes) },
+            onSelect = update
+        )
+    }
+}
+
+@Composable
+private fun FontSizeSetting(fontSize: FontSize, setFontSize: (FontSize) -> Unit) {
+    AppearanceSliderSetting(
+        label = stringResource(R.string.font_size),
+        valueLabel = stringResource(fontSize.labelRes),
+        value = fontSize.ordinal.toFloat(),
+        onValueChange = { setFontSize(enumEntryByOrdinal(it.roundToInt())) },
+        steps = FontSize.entries.size - 2,
+        valueRange = 0f..FontSize.entries.lastIndex.toFloat()
+    )
+}
+
+@Composable
+private fun BackgroundOpacitySetting(opacity: Float, setOpacity: (Float) -> Unit) {
+    AppearanceSliderSetting(
         label = stringResource(R.string.background_opacity),
-        modifier = modifier
-    ) {
-        SliderWithLabel(
-            value = opacity,
-            steps = 9,
-            makeLabel = { "${(it * 100).roundToInt()}%" },
-            onValueChange = setOpacity,
-            contentDescription = stringResource(id = R.string.background_opacity)
-        )
-    }
+        valueLabel = "${(opacity * 100).roundToInt()}%",
+        value = opacity,
+        onValueChange = setOpacity,
+        steps = 9
+    )
 }

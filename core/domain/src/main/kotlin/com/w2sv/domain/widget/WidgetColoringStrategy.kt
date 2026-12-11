@@ -4,8 +4,6 @@ import com.w2sv.domain.preferences.Theme
 
 sealed interface WidgetColoringStrategy {
 
-    val isCustom get() = this is Custom
-
     data class Preset(val theme: Theme, val useDynamicColors: Boolean) : WidgetColoringStrategy
 
     @JvmInline

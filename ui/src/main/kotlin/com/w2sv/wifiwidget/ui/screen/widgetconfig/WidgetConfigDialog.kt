@@ -8,7 +8,6 @@ import com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance.ColorPickerDialog
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance.WidgetColor
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance.set
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.refreshing.RefreshIntervalPickerDialog
-import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.PropertyInfoDialog
 import kotlin.time.Duration
 import kotlinx.parcelize.Parcelize
 
@@ -38,7 +37,7 @@ internal fun WidgetConfigDialog(
 ) {
     when (dialog) {
         is WidgetConfigDialog.Info -> {
-            PropertyInfoDialog(
+            InfoDialog(
                 data = dialog,
                 onDismissRequest = onDismissRequest
             )

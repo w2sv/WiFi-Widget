@@ -6,19 +6,27 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
 @Composable
-fun VerticalAnimatedVisibility(
+internal fun VerticalAnimatedVisibility(
     visible: Boolean,
     modifier: Modifier = Modifier,
+    alignment: Alignment.Vertical = Alignment.Top,
     content: @Composable () -> Unit
 ) {
     CapturedAnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+        enter = verticalEnter(alignment),
+        exit = verticalExit(alignment),
         content = content
     )
 }
+
+private fun verticalEnter(alignment: Alignment.Vertical) =
+    fadeIn() + expandVertically(expandFrom = alignment)
+
+private fun verticalExit(alignment: Alignment.Vertical) =
+    fadeOut() + shrinkVertically(shrinkTowards = alignment)

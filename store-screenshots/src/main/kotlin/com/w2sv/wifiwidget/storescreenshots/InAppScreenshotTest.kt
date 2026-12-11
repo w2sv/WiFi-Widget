@@ -181,7 +181,7 @@ class InAppScreenshotTest {
         val firstProperty = scenario.widgetConfig.enabledProperties.first()
         val firstIpProperty = scenario.widgetConfig.enabledProperties.filterIsInstance<WifiProperty.IpProperty>().first()
         composeRule.onNodeWithTag("wifi_property_${firstProperty.labelRes}").assertIsDisplayed()
-        composeRule.onNodeWithTag("expand_ip_settings_${firstIpProperty.labelRes}").performClick()
+        composeRule.onNodeWithTag("wifi_property_${firstIpProperty.labelRes}").performClick()
         composeRule.onNodeWithText(context.getString(firstIpProperty.settings.first().labelRes)).assertIsDisplayed()
     }
 }

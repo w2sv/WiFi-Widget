@@ -14,7 +14,7 @@ import com.w2sv.core.resources.R
 import com.w2sv.domain.widget.WidgetUtility
 import com.w2sv.wifiwidget.ui.designsystem.IconHeadline
 import com.w2sv.wifiwidget.ui.designsystem.IconHeadlineTokens
-import com.w2sv.wifiwidget.ui.designsystem.SegmentedListTokens
+import com.w2sv.wifiwidget.ui.designsystem.SegmentedListItemTokens
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigItem
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigItemLayout
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigListTokens
@@ -40,12 +40,12 @@ internal fun UtilitiesConfig(
             stringRes = R.string.utilities,
             modifier = Modifier.padding(bottom = IconHeadlineTokens.bottomSpacing)
         )
-        Column(verticalArrangement = Arrangement.spacedBy(SegmentedListTokens.itemSpacing)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
             WidgetUtility.entries.forEachIndexed { index, element ->
                 SegmentedListItem(
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = WidgetUtility.entries.size),
-                    colors = SegmentedListTokens.colors(),
-                    elevation = ListItemDefaults.elevation(SegmentedListTokens.defaultElevation),
+                    colors = SegmentedListItemTokens.colors(),
+                    elevation = ListItemDefaults.elevation(SegmentedListItemTokens.defaultElevation),
                     contentPadding = PaddingValues(
                         end = ConfigListTokens.checkRowEndPadding,
                         start = ConfigListTokens.startPaddingIfNoToggleButton,
@@ -55,7 +55,7 @@ internal fun UtilitiesConfig(
                     ConfigItemLayout(
                         item = ConfigItem(
                             property = element,
-                            isChecked = { isEnabled(element) },
+                            isChecked = isEnabled(element),
                             trySetChecked = {
                                 update(element, it)
                                 true

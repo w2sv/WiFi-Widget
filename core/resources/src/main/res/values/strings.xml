@@ -17,7 +17,6 @@
     <string name="theme">Theme</string>
     <string name="wifi_properties">WiFi Properties</string>
     <string name="refreshing">Refreshing</string>
-    <string name="theme_button_cd">Set the %s theme.</string>
     <string name="learn_more">Learn more</string>
     <string name="info_icon_cd">Open the %s info dialog.</string>
     <string name="expand_settings_cd">Expand %s settings.</string>
@@ -47,7 +46,7 @@
     <string name="report_a_bug_request_a_feature">Report a bug / request a feature</string>
     <string name="copied">"Copied"</string>
     <string name="to_clipboard">to clipboard</string>
-    <string name="displayed_versions">Displayed Versions</string>
+    <string name="displayed_versions">Displayed versions</string>
     <string name="background_opacity">Background opacity</string>
     <string name="font_size">Font size</string>
     <string name="widget_pinning_failed">In-app widget pinning is not supported by your device. You\'ll need to do it from your device\'s home screen.</string>
@@ -58,7 +57,7 @@
     <string name="interval">Interval</string>
     <string name="interval_shorter_than_15_minutes_not_possible">An interval shorter than 15 minutes is not possible.</string>
     <string name="reset">Reset</string>
-    <string name="leave_at_least_one_address_version_enabled">Leave at least one address version enabled.</string>
+    <string name="ip_versions_both">Both</string>
     <string name="leave_at_least_one_property_enabled">Leave at least one property enabled.</string>
     <string name="amoled_black">AMOLED Black</string>
     <string name="amoled_black_explanation">Use a higher contrast theme</string>
@@ -149,9 +148,9 @@
     <string name="unique_local_ip">Unique Local IP</string>
     <string name="global_unicast_ip">Global Unicast IP</string>
     <string name="mc">MC</string>
-    <string name="background">Background</string>
-    <string name="primary">Primary</string>
-    <string name="secondary">Secondary</string>
+    <string name="widget_color_background">Background</string>
+    <string name="widget_color_labels">Labels</string>
+    <string name="widget_color_values">Values</string>
     <string name="custom">Custom</string>
     <string name="loopback_ip">Loopback IP</string>
     <string name="rssi">RSSI</string>

@@ -1,14 +1,15 @@
 package com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.dp
 import com.w2sv.domain.networking.AccessPointConnection
 import com.w2sv.domain.widget.WidgetConfig
-import com.w2sv.domain.wifiproperty.WifiProperty
-import com.w2sv.wifiwidget.ui.designsystem.SegmentedListTokens
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.UpdateWidgetConfig
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigListDimens
@@ -21,7 +22,8 @@ internal fun LazyListScope.reorderableWifiPropertyItems(
     showDialog: (WidgetConfigDialog) -> Unit,
     accessPointConnection: AccessPointConnection,
     openAccessPointSheet: (AccessPointSheetPage) -> Unit,
-    reorderableState: ReorderableLazyListState
+    reorderableState: ReorderableLazyListState,
+    animatePlacement: Boolean
 ) {
     val properties = config.supportedProperties
 
@@ -31,15 +33,12 @@ internal fun LazyListScope.reorderableWifiPropertyItems(
         ReorderableItem(
             state = reorderableState,
             key = property.protoId,
-            modifier = Modifier.padding(
-                bottom = if (index == properties.lastIndex) {
-                    WidgetConfigListDimens.sectionSpacing
-                } else {
-                    SegmentedListTokens.itemSpacing
-                }
-            )
+            modifier = Modifier.padding(bottom = if (index == properties.lastIndex) WidgetConfigListDimens.sectionSpacing else 0.dp),
+            // Ordinary size changes should place the following rows at their measured offsets.
+            animateItemModifier = if (animatePlacement) Modifier.animateItem() else Modifier.animateItem(placementSpec = null)
         ) { isDragging ->
-            WifiPropertyConfigRow(
+            val interactionSource = remember { MutableInteractionSource() }
+            WifiPropertyConfigItem(
                 property = property,
                 config = config,
                 updateConfig = updateConfig,
@@ -48,7 +47,9 @@ internal fun LazyListScope.reorderableWifiPropertyItems(
                 openAccessPointSheet = openAccessPointSheet,
                 index = index,
                 isDragging = isDragging,
-                modifier = Modifier.longPressDraggableHandle(
+                interactionSource = interactionSource,
+                dragHandleModifier = Modifier.longPressDraggableHandle(
+                    interactionSource = interactionSource,
                     onDragStarted = { hapticFeedback.performHapticFeedback(LongPress) }
                 )
             )

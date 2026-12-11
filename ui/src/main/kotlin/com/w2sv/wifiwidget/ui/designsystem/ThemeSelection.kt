@@ -2,32 +2,28 @@ package com.w2sv.wifiwidget.ui.designsystem
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.w2sv.composed.ui.thenIf
 import com.w2sv.core.resources.R
 import com.w2sv.domain.preferences.Theme
 
@@ -48,34 +44,36 @@ fun ThemeSelectionRow(
     modifier: Modifier = Modifier,
     buttonSize: Dp = 44.dp,
     badgeOutlineColor: Color = MaterialTheme.colorScheme.surface,
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.Center
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Center,
+    equalWidthIndicators: Boolean = false
 ) {
-    val indicators = remember { themeIndicators() }
     Row(
-        modifier = modifier,
+        modifier = modifier.selectableGroup(),
         horizontalArrangement = horizontalArrangement,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = if (equalWidthIndicators) Alignment.Bottom else Alignment.CenterVertically
     ) {
-        indicators.forEach { properties ->
+        ThemeOptions.forEach { option ->
+            val isSelected = option.theme == selected
             ThemeIndicator(
-                properties = properties,
-                isSelected = properties.theme == selected,
-                onClick = { onSelect(properties.theme) },
+                option = option,
+                isSelected = isSelected,
+                onClick = { if (!isSelected) onSelect(option.theme) },
                 buttonSize = buttonSize,
-                badgeOutlineColor = badgeOutlineColor
+                badgeOutlineColor = badgeOutlineColor,
+                modifier = Modifier.thenIf(equalWidthIndicators) { weight(1f) }
             )
         }
     }
 }
 
-private fun themeIndicators(): List<ThemeIndicator> =
+private val ThemeOptions =
     listOf(
-        ThemeIndicator(
+        ThemeOption(
             theme = Theme.Light,
             labelRes = R.string.light,
             brush = SolidColor(Color.White)
         ),
-        ThemeIndicator(
+        ThemeOption(
             theme = Theme.Default,
             labelRes = R.string.default_,
             brush = Brush.linearGradient(
@@ -83,7 +81,7 @@ private fun themeIndicators(): List<ThemeIndicator> =
                 0.5f to Color.Black
             )
         ),
-        ThemeIndicator(
+        ThemeOption(
             theme = Theme.Dark,
             labelRes = R.string.dark,
             brush = SolidColor(Color.Black)
@@ -91,39 +89,30 @@ private fun themeIndicators(): List<ThemeIndicator> =
     )
 
 @Immutable
-private data class ThemeIndicator(val theme: Theme, @StringRes val labelRes: Int, val brush: Brush)
+private data class ThemeOption(val theme: Theme, @StringRes val labelRes: Int, val brush: Brush)
 
 @Composable
 private fun ThemeIndicator(
-    properties: ThemeIndicator,
+    option: ThemeOption,
     isSelected: Boolean,
     buttonSize: Dp,
     badgeOutlineColor: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val label = stringResource(id = properties.labelRes)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
+    LabeledColorSwatch(
+        label = stringResource(option.labelRes),
+        modifier = modifier
+            .clip(MaterialTheme.shapes.small)
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+            // Keep the swatch's overhanging selection badge inside the clip.
+            .padding(start = 2.dp, end = 2.dp, bottom = 2.dp)
     ) {
-        Text(
-            text = label,
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(modifier = Modifier.height(8.dp))
         ColorSwatch(
-            brush = properties.brush,
-            diameter = buttonSize,
+            brush = option.brush,
+            size = buttonSize,
             badgeOutlineColor = badgeOutlineColor,
-            modifier = Modifier.semantics {
-                contentDescription = label
-                selected = isSelected
-            },
-            selected = isSelected,
-            showCheckmark = true,
-            onClick = onClick,
-            onClickLabel = stringResource(R.string.theme_button_cd, label),
-            role = Role.RadioButton
+            selected = isSelected
         )
     }
 }

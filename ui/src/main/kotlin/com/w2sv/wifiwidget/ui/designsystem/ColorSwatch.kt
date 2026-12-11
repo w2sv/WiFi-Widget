@@ -1,5 +1,6 @@
 package com.w2sv.wifiwidget.ui.designsystem
 
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -10,8 +11,11 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -20,7 +24,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -28,74 +36,118 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.w2sv.composed.ui.thenIfNotNull
+import androidx.compose.ui.unit.sp
+import com.w2sv.wifiwidget.ui.designsystem.theme.WifiWidgetTheme
+
+@Preview(name = "Color swatches")
+@Preview(name = "Color swatches · dark", uiMode = UI_MODE_NIGHT_YES)
+@Composable
+private fun ColorSwatchShapePreview() {
+    WifiWidgetTheme(useDarkTheme = isSystemInDarkTheme()) {
+        Surface {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                LabeledColorSwatch(label = "Unselected") {
+                    ColorSwatch(brush = SolidColor(Color(0xFF8872AC)))
+                }
+                LabeledColorSwatch(label = "Selected") {
+                    ColorSwatch(
+                        brush = Brush.linearGradient(listOf(Color(0xFF2D5C82), Color(0xFFEAAC9A), Color(0xFFFFEFBB))),
+                        selected = true
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
-fun ColorSwatch(
+internal fun ColorSwatch(
     brush: Brush,
-    modifier: Modifier = Modifier,
-    diameter: Dp = 44.dp,
+    size: Dp = 44.dp,
     badgeOutlineColor: Color = MaterialTheme.colorScheme.surface,
-    selected: Boolean = false,
-    showCheckmark: Boolean = false,
-    onClick: (() -> Unit)? = null,
-    onClickLabel: String? = null,
-    role: Role? = null
+    selected: Boolean = false
 ) {
-    val colors = MaterialTheme.colorScheme
+    val shape = MaterialShapes.Square.toShape()
     val borderWidth by animateDpAsState(
         targetValue = if (selected) 3.dp else 1.dp,
         animationSpec = tween(200),
         label = "ColorSwatchBorderWidth"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (selected) colors.primary else colors.outline,
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         animationSpec = tween(200),
         label = "ColorSwatchBorderColor"
     )
 
-    Box(modifier = modifier.size(diameter)) {
+    Box(modifier = Modifier.size(size)) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(CircleShape)
-                .thenIfNotNull(onClick) {
-                    clickable(
-                        onClickLabel = onClickLabel,
-                        role = role,
-                        onClick = onClick
-                    )
-                }
-                .border(borderWidth, borderColor, CircleShape)
+                .clip(shape)
+                .border(borderWidth, borderColor, shape)
                 .padding(borderWidth + 2.dp)
-                .background(brush, CircleShape)
+                .background(brush, shape)
         )
 
         CapturedAnimatedVisibility(
-            visible = selected && showCheckmark,
+            visible = selected,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .offset(x = 2.dp, y = 2.dp),
             enter = fadeIn(tween(180)) + scaleIn(initialScale = 0.7f, animationSpec = tween(180)),
             exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.7f, animationSpec = tween(120))
         ) {
-            Box(
-                modifier = Modifier
-                    .size(16.dp)
-                    .background(colors.primary, CircleShape)
-                    .border(1.5.dp, badgeOutlineColor, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = colors.onPrimary,
-                    modifier = Modifier.size(10.dp)
-                )
-            }
+            SelectionBadge(
+                outlineColor = badgeOutlineColor,
+                modifier = Modifier.size(16.dp)
+            )
         }
+    }
+}
+
+@Composable
+private fun SelectionBadge(outlineColor: Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.primary, CircleShape)
+            .border(1.5.dp, outlineColor, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Check,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.size(10.dp)
+        )
+    }
+}
+
+@Composable
+internal fun LabeledColorSwatch(
+    label: String,
+    modifier: Modifier = Modifier,
+    swatch: @Composable () -> Unit
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+        swatch()
     }
 }
