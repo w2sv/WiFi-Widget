@@ -1,9 +1,14 @@
 package com.w2sv.datastore.proto.mapping
 
+import com.w2sv.datastore.AccessPointNameProto
+import com.w2sv.datastore.WidgetConfigProto
 import com.w2sv.datastore.WidgetRefreshingProto
+import com.w2sv.domain.networking.Bssid
+import com.w2sv.domain.networking.Ssid
 import com.w2sv.domain.widget.FontSize
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.domain.widget.WidgetUtility
+import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.WifiProperty
 import com.w2sv.domain.wifiproperty.settings.IpSetting
 import com.w2sv.kotlinutils.copy
@@ -13,6 +18,46 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class WidgetConfigMappingTest {
+
+    @Test fun `access point names survive protobuf serialization`() {
+        val quotedSsid = Ssid("\"Work Wi-Fi\"")
+        val config = WidgetConfig.default.copy(
+            accessPointNames = AccessPointNames.Empty
+                .with(Bssid("aa:bb:cc:dd:ee:ff"), " Office ", quotedSsid)
+                .with(Bssid("02:00:00:12:34:56"), "Guest room")
+        )
+        val stored = WidgetConfigProto.parseFrom(config.toProto().toByteArray())
+        assertEquals(
+            mapOf(
+                "aa:bb:cc:dd:ee:ff" to AccessPointNameProto.newBuilder().setName("Office").setSsid(quotedSsid.value).build(),
+                "02:00:00:12:34:56" to AccessPointNameProto.newBuilder().setName("Guest room").build()
+            ),
+            stored.accessPointNamesMap
+        )
+        assertEquals(config, stored.toExternal())
+    }
+
+    @Test fun `absent access point names default to empty and preserve other settings`() {
+        val config = WidgetConfig.default.withUpdatedPropertyPosition(0, 3)
+            .withUpdatedPropertyEnablement(WifiProperty.BSSID, true)
+            .copy(appearance = WidgetConfig.default.appearance.copy(backgroundOpacity = 0.6f))
+        val persisted = config.toProto()
+        val restored = WidgetConfigProto.parseFrom(persisted.toByteArray()).toExternal()
+
+        assertEquals(AccessPointNames.Empty, restored.accessPointNames)
+        assertEquals(config, restored)
+    }
+
+    @Test fun `stored access point names are restored verbatim`() {
+        val config = WidgetConfig.default.withUpdatedPropertyPosition(0, 3)
+        val entry = AccessPointNameProto.newBuilder().setName(" Office ").setSsid("Work Wi-Fi").build()
+        val stored = config.toProto().toBuilder()
+            .putAccessPointNames("aa:bb:cc:dd:ee:ff", entry)
+            .putAccessPointNames("aa:bb:cc:dd:00:11", entry.toBuilder().setName("  ").build())
+            .build()
+        val restored = WidgetConfigProto.parseFrom(stored.toByteArray()).toExternal()
+        assertEquals(stored.accessPointNamesMap, restored.toProto().accessPointNamesMap)
+    }
 
     @Test
     fun `default instance mapping`() {

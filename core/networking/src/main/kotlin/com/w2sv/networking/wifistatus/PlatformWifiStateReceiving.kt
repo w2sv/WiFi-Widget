@@ -1,19 +1,26 @@
 package com.w2sv.networking.wifistatus
 
 import android.content.BroadcastReceiver
+import android.location.LocationManager
 import android.net.wifi.WifiManager
 import com.w2sv.common.android.broadcastReceiver
 import slimber.log.d
 
 /**
- * Creates a [BroadcastReceiver] that listens for [WifiManager.WIFI_STATE_CHANGED_ACTION]
- * and reports the mapped [PlatformWifiState] via [onState].
- *
- * Seems to receive its first broadcast always right on registration, not upon it changing.
+ * Signals adapter, Wi-Fi association, and location mode changes. The broadcasts are wakeups
+ * for a fresh snapshot, since their extras may be redacted or already stale.
  */
-internal fun platformWifiStateReceiver(onState: (PlatformWifiState) -> Unit): BroadcastReceiver =
+@Suppress("DEPRECATION")
+internal fun wifiStatusReceiver(onChanged: () -> Unit): BroadcastReceiver =
     broadcastReceiver { _, intent ->
-        if (intent.action != WifiManager.WIFI_STATE_CHANGED_ACTION) return@broadcastReceiver
+        when (intent.action) {
+            WifiManager.NETWORK_STATE_CHANGED_ACTION, WifiManager.SUPPLICANT_STATE_CHANGED_ACTION, LocationManager.MODE_CHANGED_ACTION -> {
+                onChanged()
+                return@broadcastReceiver
+            }
+            WifiManager.WIFI_STATE_CHANGED_ACTION -> Unit
+            else -> return@broadcastReceiver
+        }
 
         val stateInt = intent.getIntExtra(
             WifiManager.EXTRA_WIFI_STATE,
@@ -22,7 +29,7 @@ internal fun platformWifiStateReceiver(onState: (PlatformWifiState) -> Unit): Br
         val state = PlatformWifiState[stateInt]
         d { "Wi-Fi adapter state observed: $state" }
 
-        onState(state)
+        if (state != Unknown) onChanged()
     }
 
 /**

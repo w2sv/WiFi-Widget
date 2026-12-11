@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.glance.appwidget.SizeMode
 import androidx.test.core.app.ApplicationProvider
 import com.w2sv.core.widget.R as WidgetR
+import com.w2sv.domain.networking.Bssid
+import com.w2sv.domain.networking.Ssid
 import com.w2sv.domain.widget.FontSize
 import com.w2sv.domain.widget.WidgetColoring
 import com.w2sv.domain.widget.WidgetColoringStrategy
@@ -11,6 +13,7 @@ import com.w2sv.domain.widget.WidgetColors
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.domain.widget.WidgetUtility
 import com.w2sv.domain.widget.WifiPropertyValueAlignment
+import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.WifiProperty
 import com.w2sv.widget.ui.WifiGlanceWidget
 import com.w2sv.widget.ui.actions.WidgetButtonAction
@@ -29,6 +32,34 @@ import org.xmlpull.v1.XmlPullParser
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class WidgetPreviewStateTest {
+    @Test fun `pin preview applies only a mapping for its fixed sample access point`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val sampleBssid = "02:00:00:12:34:56"
+        val unrelatedNames = AccessPointNames.Empty.with(Bssid("00:11:22:33:44:55"), "Office")
+        val config = WidgetConfig.default.copy(
+            propertyOrder = listOf(WifiProperty.SSID, WifiProperty.BSSID)
+        ).withUpdatedPropertyEnablement(WifiProperty.SSID, true)
+            .withUpdatedPropertyEnablement(WifiProperty.BSSID, true)
+
+        val fallback = widgetPreviewState(
+            context,
+            config.copy(accessPointNames = unrelatedNames)
+        ).wifiState as WidgetWifiState.Connected
+        assertEquals("Coffee Shop Wi-Fi", fallback.rows.first().presentation.value)
+        assertEquals("BSSID", fallback.rows.last().presentation.label.text)
+        assertEquals(sampleBssid, fallback.rows.last().presentation.value)
+        assertTrue(fallback.rows.last().presentation.subValues.isEmpty())
+
+        val mapped = widgetPreviewState(
+            context,
+            config.copy(accessPointNames = unrelatedNames.with(Bssid(sampleBssid), "Counter", Ssid("Coffee Shop Wi-Fi")))
+        ).wifiState as WidgetWifiState.Connected
+        val presentation = mapped.rows.last().presentation
+        assertEquals("Access point", presentation.label.text)
+        assertEquals("Counter", presentation.value)
+        assertEquals(listOf(sampleBssid), presentation.subValues)
+    }
+
     @Test fun `static launcher fallback is available at the standard footprint`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val preview = requireNotNull(context.getDrawable(WidgetR.drawable.widget_preview_fallback))

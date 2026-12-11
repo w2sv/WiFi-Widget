@@ -10,12 +10,13 @@ import com.w2sv.domain.wifiproperty.WifiPropertyResolutionError
 import com.w2sv.domain.wifiproperty.WifiPropertyValue
 import com.w2sv.domain.wifiproperty.settings.IpSetting
 import com.w2sv.domain.wifiproperty.txt
+import com.w2sv.networking.connectivity.REDACTED_BSSID
+import com.w2sv.networking.connectivity.UNKNOWN_SSID
+import com.w2sv.networking.connectivity.toBssidOrNull
+import com.w2sv.networking.connectivity.unquotedSsid
 import java.net.InetAddress
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-
-private const val ERROR_BSSID = "02:00:00:00:00:00"
-private const val UNKNOWN_SSID = "<unknown ssid>"
 
 @Suppress("DEPRECATION")
 internal fun WifiProperty.resolve(
@@ -27,19 +28,22 @@ internal fun WifiProperty.resolve(
             when (this@resolve) {
                 WifiProperty.SSID -> add(
                     locationAccessDependentValue(
-                        value = connectionInfo.ssid.replace("\"", ""),
+                        value = connectionInfo.unquotedSsid,
                         errorPlaceholder = UNKNOWN_SSID,
                         isLocationEnabled = isLocationEnabled
                     )
                 )
 
-                WifiProperty.BSSID -> add(
-                    locationAccessDependentValue(
-                        value = connectionInfo.bssid ?: error("No network connected"),
-                        errorPlaceholder = ERROR_BSSID,
-                        isLocationEnabled = isLocationEnabled
+                WifiProperty.BSSID -> {
+                    val bssid = connectionInfo.bssid ?: error("No network connected")
+                    add(
+                        locationAccessDependentValue(
+                            value = bssid.toBssidOrNull()?.value ?: bssid,
+                            errorPlaceholder = REDACTED_BSSID,
+                            isLocationEnabled = isLocationEnabled
+                        )
                     )
-                )
+                }
 
                 WifiProperty.Frequency -> add(WifiPropertyValue("${connectionInfo.frequency} MHz".txt))
                 WifiProperty.Channel -> add(WifiPropertyValue(frequencyToChannel(connectionInfo.frequency).toString().txt))

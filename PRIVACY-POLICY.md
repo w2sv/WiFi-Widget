@@ -1,6 +1,6 @@
 # WiFi Widget Privacy Policy
 
-**Last updated: November 19, 2026**
+**Last updated: December 11, 2026**
 
 WiFi Widget is an open-source Android application developed by Janek Zangenberg (w2sv). Its source code is publicly available on [GitHub](https://github.com/w2sv/WiFi-Widget) under the [GNU General Public License v3.0](https://github.com/w2sv/WiFi-Widget/blob/main/LICENSE).
 
@@ -10,7 +10,9 @@ WiFi Widget does not collect personal information or operate servers that store 
 
 The app retrieves information about your Wi-Fi connection directly from Android and processes it locally on your device. Network information is retrieved as needed, and certain values may be temporarily cached in memory. WiFi Widget does not maintain a history of your connected networks.
 
-Your app preferences and widget configuration are stored locally on your device.
+Your app preferences and widget configuration are stored locally on your device. If you assign custom names to Wi-Fi access points, their BSSIDs, user-assigned names, and SSIDs when available are stored as part of this configuration.
+
+These mappings are explicitly created by you and can be edited or removed at any time. They are not transmitted to external network information services.
 
 Some optional features retrieve additional network information from third-party services, as explained below.
 

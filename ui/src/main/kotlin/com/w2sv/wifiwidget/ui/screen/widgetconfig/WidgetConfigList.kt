@@ -9,11 +9,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import com.w2sv.domain.networking.AccessPointConnection
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.kotlinutils.copy
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.appearance.AppearanceConfigCard
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.refreshing.RefreshingConfigCard
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.utilities.UtilitiesConfig
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.AccessPointSheetPage
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.WifiPropertiesConfigHeader
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.reorderableWifiPropertyItems
 import com.w2sv.wifiwidget.ui.util.PreviewOf
@@ -27,6 +29,8 @@ private fun Prev() {
             rememberLazyListState(),
             WidgetConfig.default,
             {},
+            {},
+            AccessPointConnection.Disconnected,
             {}
         )
     }
@@ -38,6 +42,8 @@ internal fun WidgetConfigList(
     config: WidgetConfig,
     updateConfig: UpdateWidgetConfig,
     showDialog: (WidgetConfigDialog) -> Unit,
+    accessPointConnection: AccessPointConnection,
+    openAccessPointSheet: (AccessPointSheetPage) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val propertyByKey = config.supportedProperties.associateBy { it.protoId }
@@ -72,6 +78,8 @@ internal fun WidgetConfigList(
             config = config,
             updateConfig = updateConfig,
             showDialog = showDialog,
+            accessPointConnection = accessPointConnection,
+            openAccessPointSheet = openAccessPointSheet,
             reorderableState = reorderableState
         )
         item(key = "utilities") {

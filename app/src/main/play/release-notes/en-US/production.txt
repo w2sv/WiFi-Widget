@@ -1,6 +1,1 @@
-- Redesigned widgets with scrolling, floating controls, and improved layouts across sizes.
-- Local widget updates don't wait for remote data; fewer network requests.
-- New Location Access screen guides permission setup; you can skip it and configure widgets first.
-- Tap widget permission errors to restore access, with automatic refresh afterward.
-- Refreshed navigation drawer, theme swatches, and animations.
-- Fixed missing Apply/Reset buttons and duplicate copy confirmations on Android 13+.
+- Give Wi-Fi access points custom names to easily distinguish between them, even when they share the same network name (SSID). Configure names in the BSSID settings.

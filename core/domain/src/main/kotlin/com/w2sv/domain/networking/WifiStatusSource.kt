@@ -1,6 +1,5 @@
 package com.w2sv.domain.networking
 
-import com.w2sv.domain.networking.WifiStatus
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -8,9 +7,11 @@ import kotlinx.coroutines.flow.Flow
  * default-egress changes relevant to remotely fetched network data. Callers that need a
  * one-time status can avoid the callback lifetime owned by a flow subscription.
  *
- * Both flows are cold: collecting one registers its callbacks, and cancelling collection
- * unregisters them. Default egress has its own stream because it can change while Wi-Fi
- * status stays the same.
+ * [AccessPointConnectionSource] resolves the associated AP's identity using these connectivity
+ * signals. General Wi-Fi status alone does not identify a Basic Service Set.
+ *
+ * Wi-Fi status collectors share a callback registration while subscribed. Default egress
+ * has its own cold stream because it can change while Wi-Fi status stays the same.
  */
 interface WifiStatusSource {
 
@@ -25,8 +26,9 @@ interface WifiStatusSource {
 
     /**
      * Emits the initial Wi-Fi status and subsequent connectivity updates.
-     * Consecutive emissions may be identical because local Wi-Fi properties can change
-     * without changing the connection state.
+     * Consecutive emissions may be identical. Reassociation and changes in identifier availability
+     * can affect local Wi-Fi properties while both status and Android network identity stay equal.
+     * Consumers resolving those properties must deduplicate after taking their own snapshot.
      */
     val status: Flow<WifiStatus>
 

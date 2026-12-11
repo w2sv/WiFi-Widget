@@ -20,7 +20,7 @@ The app has two categories of property input:
 | Wi-Fi status and local properties, including SSID, link speed, DNS, gateway, and local IP addresses | Android's `WifiManager` and `ConnectivityManager` | Read from a platform snapshot for each property-resolution pass. |
 | Public IPv4/IPv6, IP-based location, ISP, and ASN                                                   | `ipify` and `ip-api.com`                          | Held in network-scoped, **in-memory** repository caches.         |
 
-`WidgetConfig` is persisted with DataStore. It defines enabled properties, order, property settings, appearance, and the widget's periodic refresh policy. **Property values are not persisted.** A new app process therefore starts without previously fetched remote values, even when a widget is already installed; subsequent observations, widget callbacks, or work may fetch them again.
+`WidgetConfig` is persisted with DataStore. It defines enabled properties, order, property settings, appearance, and the widget's periodic refresh policy. **Resolved property values are not persisted.** User-assigned access point names, their BSSIDs, and optional SSID metadata are persisted as part of the widget configuration rather than as a history of observed property values. A new app process therefore starts without previously fetched remote values, even when a widget is already installed; subsequent observations, widget callbacks, or work may fetch them again.
 
 ## Architecture overview
 
@@ -113,6 +113,8 @@ The foreground repository refresh validates the current default HTTP route. Unli
 
 A changed Wi-Fi connection or default route may cause a render, reconciliation, and scheduling of recovery if remote data is incomplete and widget HTTP is eligible. These callbacks **do not perform HTTP**. A change in published remote data can also request a render independently of the component that fetched it.
 
+Changes in access point association or Wi-Fi identifier availability can independently trigger local widget rendering, even when the Wi-Fi network identity and connection status remain unchanged. Such changes do not themselves schedule remote data retrieval.
+
 This fast path exists only while the app process is alive. Android may terminate that process; a network change alone cannot be relied upon to restart it.
 
 ### Other update entry points
@@ -168,7 +170,7 @@ The application-scoped `WidgetRenderCoordinator` owns presentation revisions and
 
 The singleton `WidgetPresentationStateProvider` lazily caches only its latest successful revision and immutable state. A mutex serializes computation and rechecks the latest requested revision after waiting. Initial consumers and revision collectors share the same snapshot. A computation retains its starting revision, so a request made while it suspends remains observable after initial preparation. Delayed consumers reuse newer results; failures and cancellation do not populate the cache. No application-scoped presentation collector runs while widgets are idle.
 
-Each computation reads configuration, Wi-Fi status, route availability, and `RemoteNetworkDataRepositoryImpl.widgetSnapshot()`, then uses the shared property-presentation provider. Route-dependent cache reconciliation precedes property resolution. Dimensions and widget IDs remain outside the cache; `WifiWidgetContent` resolves layout separately. Native `RemoteViews` is used only for labels requiring Android text-subscript spans. Neither state preparation nor rendering makes HTTP requests.
+Each computation reads configuration, Wi-Fi status, route availability, and `RemoteNetworkDataRepositoryImpl.widgetSnapshot()`, then uses the shared property-presentation provider. Configuration snapshots read the current committed DataStore value directly rather than relying on the replayed configuration observation flow, preventing rendering from using a stale configuration immediately after Apply. Route-dependent cache reconciliation precedes property resolution. Dimensions and widget IDs remain outside the cache; `WifiWidgetContent` resolves layout separately. Native `RemoteViews` is used only for labels requiring Android text-subscript spans. Neither state preparation nor rendering makes HTTP requests.
 
 System `onUpdate()` events, including installation, restoration, and explicit configuration updates, invalidate presentation data. Active-session resizing/options changes use Glance's layout path without invalidation. Session initialization establishes a fresh baseline unless it overlaps another initial preparation for the current revision. Once preparations finish, an independently recreated session gets a new baseline, even if other compositions remain active or a newer cached revision exists. The coordinator retains only in-progress initialization tokens, and cleanup removes the exact token it acquired. There is no per-widget history, expiration interval, or extra revision counter. Where overlap cannot establish freshness, an extra computation is preferred. Initialization never dispatches `updateAll()` or schedules recovery.
 

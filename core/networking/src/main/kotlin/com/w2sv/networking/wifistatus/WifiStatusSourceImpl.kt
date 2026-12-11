@@ -2,6 +2,7 @@ package com.w2sv.networking.wifistatus
 
 import android.content.Context
 import android.content.IntentFilter
+import android.location.LocationManager
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
@@ -10,6 +11,7 @@ import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.w2sv.common.di.qualifier.AppDefaultScope
 import com.w2sv.domain.networking.WifiStatus
 import com.w2sv.domain.networking.WifiStatusSource
 import com.w2sv.networking.connectivity.hasInternetCapability
@@ -19,34 +21,41 @@ import com.w2sv.networking.connectivity.isInternetValidated
 import com.w2sv.networking.connectivity.selectWifiNetwork
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
 import slimber.log.d
 
+@Singleton
 internal class WifiStatusSourceImpl @Inject constructor(
     private val wifiManager: WifiManager,
     private val connectivityManager: ConnectivityManager,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    @AppDefaultScope scope: CoroutineScope
 ) : WifiStatusSource {
 
     private val networkRequest = NetworkRequest.Builder()
         .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
         .build()
 
-    override val status: Flow<WifiStatus> = callbackFlow {
+    private val statusUpdates = callbackFlow {
         // Queue the initial status through the same dispatcher path as callback signals.
         trySend(Unit)
 
         val networkCallback = wifiStatusNetworkCallback { trySend(Unit) }
         connectivityManager.registerNetworkCallback(networkRequest, networkCallback)
 
-        val unregisterAdapterStateObservation = try {
-            registerAdapterStateObservation { trySend(Unit) }
+        val unregisterWifiStateObservation = try {
+            registerWifiStateObservation { trySend(Unit) }
         } catch (registrationFailure: Exception) {
             try {
                 connectivityManager.unregisterNetworkCallback(networkCallback)
@@ -60,36 +69,67 @@ internal class WifiStatusSourceImpl @Inject constructor(
             try {
                 connectivityManager.unregisterNetworkCallback(networkCallback)
             } finally {
-                unregisterAdapterStateObservation()
+                unregisterWifiStateObservation()
             }
         }
     }.map {
         // A resumed collector can run on Android's callback stack. Switch dispatchers before
         // querying connectivity.
         withContext(Dispatchers.Default) { snapshot() }
-    }
+    }.conflate()
+
+    override val status: Flow<WifiStatus> = statusUpdates
+        .map { Result.success(it) }
+        // A failed registration still reaches its collectors and allows a later subscription to retry.
+        .catch { emit(Result.failure(it)) }
+        .shareIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
+        .map { it.getOrThrow() }
         .conflate()
 
-    private fun registerAdapterStateObservation(onChanged: () -> Unit): () -> Unit {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            val listener = WifiManager.WifiStateChangedListener {
-                d { "Wi-Fi adapter state observed: ${PlatformWifiState[wifiManager.wifiState]}" }
-                onChanged()
+    private fun registerWifiStateObservation(onChanged: () -> Unit): () -> Unit {
+        val receiver = wifiStatusReceiver(onChanged)
+        // AOSP explicitly broadcasts Wi-Fi state after reassociation even when the network,
+        // validation and link properties stay the same. Use the event, never its identifiers.
+        val filter = IntentFilter(WifiManager.NETWORK_STATE_CHANGED_ACTION).apply {
+            // Location mode can change identifier redaction without reconnecting Wi-Fi.
+            addAction(LocationManager.MODE_CHANGED_ACTION)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) {
+                addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
             }
-            wifiManager.addWifiStateChangedListener(context.mainExecutor, listener)
-            return { wifiManager.removeWifiStateChangedListener(listener) }
-        }
-
-        val receiver = platformWifiStateReceiver { state ->
-            if (state != Unknown) onChanged()
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                @Suppress("DEPRECATION")
+                addAction(WifiManager.SUPPLICANT_STATE_CHANGED_ACTION)
+            }
         }
         ContextCompat.registerReceiver(
             context,
             receiver,
-            IntentFilter(WifiManager.WIFI_STATE_CHANGED_ACTION),
+            filter,
             ContextCompat.RECEIVER_EXPORTED
         )
-        return { context.unregisterReceiver(receiver) }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return { context.unregisterReceiver(receiver) }
+
+        val listener = WifiManager.WifiStateChangedListener {
+            d { "Wi-Fi adapter state observed: ${PlatformWifiState[wifiManager.wifiState]}" }
+            onChanged()
+        }
+        try {
+            wifiManager.addWifiStateChangedListener(context.mainExecutor, listener)
+        } catch (registrationFailure: Exception) {
+            try {
+                context.unregisterReceiver(receiver)
+            } catch (cleanupFailure: Throwable) {
+                if (cleanupFailure !== registrationFailure) registrationFailure.addSuppressed(cleanupFailure)
+            }
+            throw registrationFailure
+        }
+        return {
+            try {
+                wifiManager.removeWifiStateChangedListener(listener)
+            } finally {
+                context.unregisterReceiver(receiver)
+            }
+        }
     }
 
     override val defaultEgressChanges: Flow<Unit> = callbackFlow {

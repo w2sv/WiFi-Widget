@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -52,7 +51,11 @@ class WifiStateProviderImpl @Inject constructor(
     }
 
     private val presentationConfig = widgetConfigSource.flow
-        .distinctUntilChangedBy { it.propertyConfig to it.propertyOrder }
+        .distinctUntilChanged { old, new ->
+            old.propertyConfig == new.propertyConfig &&
+                old.propertyOrder == new.propertyOrder &&
+                old.accessPointNames == new.accessPointNames
+        }
 
     private val locationAccessChangedWhileDependentPropertiesEnabled: Flow<Unit> = locationAccessChanged
         .withLatestFrom(presentationConfig) { _, config -> config }
@@ -85,7 +88,8 @@ class WifiStateProviderImpl @Inject constructor(
                         propertyPresentations = wifiPropertyPresentationProvider(
                             enabledProperties = inputs.config.enabledProperties,
                             enabledIpSettings = inputs.config::enabledIpSettings,
-                            remoteNetworkData = inputs.remoteData
+                            remoteNetworkData = inputs.remoteData,
+                            accessPointNames = inputs.config.accessPointNames
                         )
                     )
                 }

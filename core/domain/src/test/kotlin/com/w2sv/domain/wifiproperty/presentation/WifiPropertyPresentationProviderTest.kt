@@ -2,7 +2,9 @@ package com.w2sv.domain.wifiproperty.presentation
 
 import android.content.res.Resources
 import com.w2sv.core.resources.R
+import com.w2sv.domain.networking.Bssid
 import com.w2sv.domain.networking.RemoteNetworkData
+import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.ResolvedWifiProperty
 import com.w2sv.domain.wifiproperty.WifiProperty
 import com.w2sv.domain.wifiproperty.WifiPropertyResolutionError
@@ -22,6 +24,8 @@ class WifiPropertyPresentationProviderTest {
                 R.string.ip -> "IP"
                 R.string.public_ -> "Public"
                 R.string.ssid -> "SSID"
+                R.string.bssid -> "BSSID"
+                R.string.access_point -> "Access point"
                 R.string.dns -> "DNS"
                 R.string.gps_disabled -> "GPS disabled"
                 R.string.battery_saver_restricted -> "Restricted by Battery Saver"
@@ -29,6 +33,72 @@ class WifiPropertyPresentationProviderTest {
             }
         }
     }
+
+    @Test fun `named BSSIDs show the access point name and retain the canonical BSSID for display and copying`() =
+        runTest {
+            var bssid = "aa:bb:cc:dd:ee:ff"
+            val names = AccessPointNames.Empty.with(Bssid("aa:bb:cc:dd:ee:ff"), "Office")
+            val provider = WifiPropertyPresentationProvider(
+                WifiPropertyResolver { properties, _, _ ->
+                    properties.map { property ->
+                        val value = if (property == WifiProperty.BSSID) bssid else "1.1.1.1"
+                        ResolvedWifiProperty(property, listOf(WifiPropertyValue(value.txt)))
+                    }
+                },
+                resources
+            )
+
+            suspend fun rows(names: AccessPointNames, properties: List<WifiProperty> = listOf(WifiProperty.BSSID)) =
+                provider(properties, { emptyList() }, RemoteNetworkData.empty, names)
+
+            val raw = WifiPropertyPresentation(SubscriptableText("BSSID"), bssid, stableKey = "${WifiProperty.BSSID.protoId}:0")
+            val named = raw.copy(
+                label = SubscriptableText("Access point"),
+                value = "Office",
+                subValues = listOf(bssid),
+                clipboardOverride = ClipboardContent("BSSID", bssid)
+            )
+            assertEquals(named, rows(names).single())
+            assertEquals(raw, rows(names.without(Bssid(bssid))).single())
+            val properties = listOf(WifiProperty.DNS, WifiProperty.BSSID)
+            assertEquals(rows(names, properties).reversed(), rows(names, properties.reversed()))
+
+            bssid = "00:11:22:33:44:55"
+            assertEquals(raw.copy(value = bssid), rows(names).single())
+        }
+
+    @Test fun `errors and unresolved placeholders never use aliases`() =
+        runTest {
+            val bssid = "aa:bb:cc:dd:ee:ff"
+            val names = AccessPointNames.Empty.with(Bssid(bssid), "Office")
+            var values = emptyList<WifiPropertyValue>()
+            val provider = WifiPropertyPresentationProvider(
+                WifiPropertyResolver { _, _, _ -> listOf(ResolvedWifiProperty(WifiProperty.BSSID, values)) },
+                resources
+            )
+            for (error in listOf(WifiPropertyResolutionError.NoLocationAccessPermission, WifiPropertyResolutionError.GpsDisabled)) {
+                val unresolved = WifiPropertyValue(bssid.txt, resolutionError = error)
+                values = listOf(unresolved)
+                assertEquals(
+                    listOf(
+                        WifiPropertyPresentation(
+                            SubscriptableText("BSSID"),
+                            bssid,
+                            resolutionError = error,
+                            stableKey = "${WifiProperty.BSSID.protoId}:0"
+                        )
+                    ),
+                    provider(listOf(WifiProperty.BSSID), { emptyList() }, RemoteNetworkData.empty, names)
+                )
+            }
+            values = emptyList()
+            assertEquals(
+                listOf(WifiPropertyPresentation(SubscriptableText("BSSID"), bssid, stableKey = "${WifiProperty.BSSID.protoId}:0")),
+                provider(listOf(WifiProperty.BSSID), { emptyList() }, RemoteNetworkData.empty, names) {
+                    WifiPropertyValue(bssid.txt)
+                }
+            )
+        }
 
     @Test
     fun `converts labels values subvalues and errors in resolver order`() =
@@ -65,12 +135,22 @@ class WifiPropertyPresentationProviderTest {
             assertEquals(requested, receivedProperties)
             assertEquals(
                 listOf(
-                    WifiPropertyPresentation(SubscriptableText("IP", "Public 1"), "192.0.2.1", listOf("/24")),
-                    WifiPropertyPresentation(SubscriptableText("IP", "Public 2"), "2001:db8::1"),
+                    WifiPropertyPresentation(
+                        SubscriptableText("IP", "Public 1"),
+                        "192.0.2.1",
+                        listOf("/24"),
+                        stableKey = "${WifiProperty.PublicIp.protoId}:0"
+                    ),
+                    WifiPropertyPresentation(
+                        SubscriptableText("IP", "Public 2"),
+                        "2001:db8::1",
+                        stableKey = "${WifiProperty.PublicIp.protoId}:1"
+                    ),
                     WifiPropertyPresentation(
                         SubscriptableText("SSID"),
                         "GPS disabled",
-                        resolutionError = WifiPropertyResolutionError.GpsDisabled
+                        resolutionError = WifiPropertyResolutionError.GpsDisabled,
+                        stableKey = "${WifiProperty.SSID.protoId}:0"
                     )
                 ),
                 actual
@@ -85,7 +165,7 @@ class WifiPropertyPresentationProviderTest {
             }
 
             assertEquals(
-                listOf(WifiPropertyPresentation(SubscriptableText("DNS"), "1.1.1.1")),
+                listOf(WifiPropertyPresentation(SubscriptableText("DNS"), "1.1.1.1", stableKey = "${WifiProperty.DNS.protoId}:0")),
                 WifiPropertyPresentationProvider(resolver, resources)(
                     enabledProperties = listOf(WifiProperty.DNS),
                     enabledIpSettings = { emptyList() },
@@ -133,10 +213,11 @@ class WifiPropertyPresentationProviderTest {
                     WifiPropertyPresentation(
                         SubscriptableText("IP", "Public"),
                         "Restricted by Battery Saver",
-                        resolutionError = WifiPropertyResolutionError.BatterySaverRestricted
+                        resolutionError = WifiPropertyResolutionError.BatterySaverRestricted,
+                        stableKey = "${WifiProperty.PublicIp.protoId}:0"
                     ),
-                    WifiPropertyPresentation(SubscriptableText("SSID 1"), "Home"),
-                    WifiPropertyPresentation(SubscriptableText("SSID 2"), "Guest")
+                    WifiPropertyPresentation(SubscriptableText("SSID 1"), "Home", stableKey = "${WifiProperty.SSID.protoId}:0"),
+                    WifiPropertyPresentation(SubscriptableText("SSID 2"), "Guest", stableKey = "${WifiProperty.SSID.protoId}:1")
                 ),
                 actual
             )

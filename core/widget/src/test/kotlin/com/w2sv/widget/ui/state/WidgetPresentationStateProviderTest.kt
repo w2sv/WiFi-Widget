@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.w2sv.core.resources.R
+import com.w2sv.domain.networking.Bssid
 import com.w2sv.domain.networking.NetworkAvailabilitySnapshot
 import com.w2sv.domain.networking.NetworkAvailabilitySource
 import com.w2sv.domain.networking.RemoteNetworkData
@@ -19,6 +20,7 @@ import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.domain.widget.WidgetConfigSource
 import com.w2sv.domain.widget.WidgetUtility
 import com.w2sv.domain.widget.WifiPropertyValueAlignment
+import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.ResolvedWifiProperty
 import com.w2sv.domain.wifiproperty.WifiProperty
 import com.w2sv.domain.wifiproperty.WifiPropertyResolutionError
@@ -391,6 +393,45 @@ class WidgetPresentationStateProviderTest {
 
             assertEquals(List(3) { "resolved value" }, rows.map { it.presentation.value })
             assertTrue(rows.all { it.presentation.resolutionError == null })
+        }
+
+    @Test fun `widget uses one BSSID row and updates its name after roaming`() =
+        runTest {
+            val bssid = "02:00:00:12:34:56"
+            val otherBssid = "00:11:22:33:44:55"
+            val names = AccessPointNames.Empty.with(Bssid(bssid), "Office").with(Bssid(otherBssid), "Kitchen")
+            var connectedBssid = bssid
+            val namingConfig = config.copy(
+                propertyOrder = listOf(WifiProperty.BSSID),
+                accessPointNames = names
+            ).withUpdatedPropertyEnablement(WifiProperty.BSSID, true)
+            coEvery { configSource.snapshot() } returns namingConfig
+            every { statusSource.snapshot() } returns WifiStatus.Connected
+            every { remoteData.widgetSnapshot(namingConfig.remoteDataConfig) } returns snapshot
+            val properties = WifiPropertyPresentationProvider(
+                WifiPropertyResolver { enabled, _, _ ->
+                    enabled.map { ResolvedWifiProperty(it, listOf(WifiPropertyValue(connectedBssid.txt))) }
+                },
+                context.resources
+            )
+            val provider = provider(properties)
+            val initial = provider()
+            val live = (initial.state.wifiState as WidgetWifiState.Connected).rows.single()
+            val sample = (widgetPreviewState(context, namingConfig).wifiState as WidgetWifiState.Connected).rows.single()
+
+            assertEquals(WidgetPropertyRow(WifiProperty.BSSID, live.presentation).id, live.id)
+            assertEquals("Office", live.presentation.value)
+            assertEquals(listOf(connectedBssid), live.presentation.subValues)
+            assertEquals(live, sample)
+
+            connectedBssid = otherBssid
+            revisions.value++
+            val updated = provider.updates(initial.revision).first()
+            val roamed = (updated.state.wifiState as WidgetWifiState.Connected).rows.single()
+            assertEquals(live.id, roamed.id)
+            assertEquals("Kitchen", roamed.presentation.value)
+            assertEquals(otherBssid, roamed.presentation.clipboardOverride?.value)
+            coVerify(exactly = 0) { remoteData.refreshForWidget(any()) }
         }
 
     private suspend fun locationRows(value: WifiPropertyValue): List<WidgetPropertyRow> {

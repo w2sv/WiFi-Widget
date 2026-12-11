@@ -29,12 +29,14 @@ internal object WidgetActionFactory {
             null -> Unit
             else -> return null
         }
-        if (presentation.value.isBlank()) return null
+        val value = presentation.clipboardOverride?.value ?: presentation.value
+        if (value.isBlank()) return null
 
-        val label = presentation.label.run { subscript?.let { "$text $it" } ?: text }
+        val label = presentation.clipboardOverride?.label
+            ?: presentation.label.run { subscript?.let { "$text $it" } ?: text }
         return actionStartActivity(
             CopyToClipboardActivity.Payload
-                .intent(label, presentation.value)
+                .intent(label, value)
                 .setClass(context, CopyToClipboardActivity::class.java)
         )
     }

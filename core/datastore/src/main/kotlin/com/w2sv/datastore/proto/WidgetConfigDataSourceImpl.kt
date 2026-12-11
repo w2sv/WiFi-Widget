@@ -11,6 +11,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 
@@ -23,6 +24,10 @@ internal class WidgetConfigDataSourceImpl @Inject constructor(
     override val config = dataStore.data
         .map { it.toExternal() }
         .shareIn(scope, SharingStarted.WhileSubscribed(), replay = 1) // Share to avoid redundant .toExternal calls
+
+    // A render can begin before the shared flow publishes a completed write.
+    suspend fun snapshot(): WidgetConfig =
+        dataStore.data.first().toExternal()
 
     override suspend fun update(transform: (WidgetConfig) -> WidgetConfig) {
         dataStore.updateData { transform(it.toExternal()).toProto() }

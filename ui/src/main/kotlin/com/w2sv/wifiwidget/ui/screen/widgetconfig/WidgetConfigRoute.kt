@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.w2sv.androidutils.backpress.BackPressHandler
 import com.w2sv.composed.material3.rememberSnackbarLauncher
@@ -18,6 +19,8 @@ import com.w2sv.wifiwidget.ui.designsystem.AppSnackbarVisuals
 import com.w2sv.wifiwidget.ui.designsystem.LocalSnackbarHostState
 import com.w2sv.wifiwidget.ui.designsystem.SnackbarKind
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.editing.rememberConfigEditState
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.AccessPointManagementSheet
+import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.AccessPointSheetPage
 import kotlinx.coroutines.flow.StateFlow
 
 private const val NAVIGATE_BACK_CONFIRMATION_WINDOW = 2500L
@@ -35,9 +38,22 @@ fun WidgetConfigRoute(
     )
 
     val config by viewModel.reversibleConfig.collectAsStateWithLifecycle()
+    val accessPointConnection by viewModel.accessPointConnection.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.RESUMED)
     val configEditState = rememberConfigEditState(viewModel)
 
     var dialog by rememberSaveable { mutableStateOf<WidgetConfigDialog?>(null) }
+    var initialAccessPointPage by rememberSaveable { mutableStateOf<AccessPointSheetPage?>(null) }
+
+    initialAccessPointPage?.let { initialPage ->
+        AccessPointManagementSheet(
+            names = config.accessPointNames,
+            updateConfig = viewModel.reversibleConfig::update,
+            connection = accessPointConnection,
+            initialPage = initialPage,
+            bssidParser = viewModel.bssidParser,
+            onDismiss = { initialAccessPointPage = null }
+        )
+    }
 
     dialog?.let {
         WidgetConfigDialog(
@@ -53,6 +69,8 @@ fun WidgetConfigRoute(
         updateConfig = viewModel.reversibleConfig::update,
         configEditState = configEditState,
         showDialog = { dialog = it },
+        accessPointConnection = accessPointConnection,
+        openAccessPointSheet = { initialAccessPointPage = it },
         onBackButtonClick = onBack,
         showCloseIcon = isLauncherConfiguration
     )

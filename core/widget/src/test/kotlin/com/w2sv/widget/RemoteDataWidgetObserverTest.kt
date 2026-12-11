@@ -1,10 +1,14 @@
 package com.w2sv.widget
 
+import com.w2sv.domain.networking.AccessPointConnection
+import com.w2sv.domain.networking.AccessPointConnectionSource
+import com.w2sv.domain.networking.Bssid
 import com.w2sv.domain.networking.IpApiData
 import com.w2sv.domain.networking.NetworkAvailabilitySnapshot
 import com.w2sv.domain.networking.NetworkAvailabilitySource
 import com.w2sv.domain.networking.RemoteNetworkData
 import com.w2sv.domain.networking.RemoteNetworkDataRepository
+import com.w2sv.domain.networking.Ssid
 import com.w2sv.domain.networking.WifiStatus
 import com.w2sv.domain.networking.WifiStatusSource
 import com.w2sv.domain.widget.WidgetConfig
@@ -45,12 +49,16 @@ class RemoteDataWidgetObserverTest {
     private val wifiEvents = MutableSharedFlow<WifiStatus>(extraBufferCapacity = 1)
     private val defaultEgressEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var wifiIdentity: Long? = 1L
+    private var accessPoint: AccessPointConnection = AccessPointConnection.Identified(Bssid("aa:bb:cc:dd:ee:01"), Ssid("Network"))
     private var availability = NetworkAvailabilitySnapshot(false, true, true, true, 1L, true)
     private val availabilitySource = NetworkAvailabilitySource { availability }
     private val wifiStatusSource = mockk<WifiStatusSource> {
         every { this@mockk.status } returns wifiEvents
         every { defaultEgressChanges } returns defaultEgressEvents
         every { connectedWifiIdentity() } answers { wifiIdentity }
+    }
+    private val accessPointConnectionSource = mockk<AccessPointConnectionSource> {
+        every { snapshot() } answers { accessPoint }
     }
     private val configSource = mockk<WidgetConfigSource> {
         coEvery { snapshot() } returns WidgetConfig.default
@@ -66,6 +74,7 @@ class RemoteDataWidgetObserverTest {
         RemoteDataWidgetObserver(
             repository,
             wifiStatusSource,
+            accessPointConnectionSource,
             availabilitySource,
             configSource,
             scheduler,
@@ -153,6 +162,7 @@ class RemoteDataWidgetObserverTest {
             runCurrent()
             verify(exactly = 1) { actions.render() }
             assertEquals(1, wifiEvents.subscriptionCount.value)
+            verify(exactly = 0) { accessPointConnectionSource.connection }
             assertEquals(1, defaultEgressEvents.subscriptionCount.value)
         }
 
@@ -208,6 +218,37 @@ class RemoteDataWidgetObserverTest {
             runCurrent()
 
             verify(exactly = 1) { actions.render() }
+        }
+
+    @Test fun `roaming and changes to identifiers render once without scheduling recovery`() =
+        runTest {
+            observer().initialize()
+            wifiEvents.emit(WifiStatus.Connected)
+            runCurrent()
+            recoveryNeeded = true
+
+            val roamed = AccessPointConnection.Identified(Bssid("aa:bb:cc:dd:ee:02"), Ssid("Network"))
+            val changes =
+                listOf(
+                    roamed,
+                    roamed.copy(ssid = Ssid("Annex")),
+                    AccessPointConnection.Unidentified(Ssid("Annex")),
+                    roamed.copy(ssid = null)
+                )
+            changes.forEachIndexed { index, connection ->
+                accessPoint = connection
+                wifiEvents.emit(WifiStatus.Connected)
+                runCurrent()
+                verify(exactly = index + 1) { actions.render() }
+
+                wifiEvents.emit(WifiStatus.Connected)
+                runCurrent()
+                verify(exactly = index + 1) { actions.render() }
+            }
+
+            verify(exactly = 1) { repository.needsRecovery(any()) } // Startup only.
+            verify(exactly = 0) { scheduler.enqueueRecovery() }
+            verify(exactly = 0) { accessPointConnectionSource.connection }
         }
 
     @Test fun `returning to Wi-Fi default schedules recovery without a Wi-Fi status change`() =
@@ -398,6 +439,8 @@ class RemoteDataWidgetObserverTest {
             wifiEvents.emit(WifiStatus.ConnectedInactive)
             runCurrent()
             verify(exactly = 1) { actions.render() }
+            verify(exactly = 2) { accessPointConnectionSource.snapshot() }
+            verify(exactly = 0) { accessPointConnectionSource.connection }
         }
 
     @Test fun `update immediately after startup is observed`() =

@@ -119,7 +119,7 @@ private fun WifiPropertyList(
     ) {
         itemsIndexed(
             items = presentations,
-            key = { _, presentation -> "${presentation.label.text}:${presentation.label.subscript.orEmpty()}" }
+            key = { index, presentation -> presentation.stableKey ?: "manual:$index" }
         ) { index, presentation ->
             WifiPropertySegment(
                 presentation = presentation,
@@ -178,8 +178,8 @@ private fun LazyItemScope.WifiPropertySegment(
                 onClickScope.run {
                     onPropertyClick(
                         scope = scope,
-                        label = renderedLabel,
-                        value = presentation.value,
+                        label = presentation.clipboardOverride?.label ?: renderedLabel,
+                        value = presentation.clipboardOverride?.value ?: presentation.value,
                         resolutionError = presentation.resolutionError
                     )
                 }

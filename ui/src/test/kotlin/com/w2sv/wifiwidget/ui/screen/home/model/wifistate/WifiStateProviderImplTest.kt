@@ -1,20 +1,29 @@
 package com.w2sv.wifiwidget.ui.screen.home.model.wifistate
 
+import android.content.res.Resources
+import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import com.w2sv.domain.location.IsLocationEnabled
+import com.w2sv.domain.networking.Bssid
 import com.w2sv.domain.networking.IpApiData
 import com.w2sv.domain.networking.RemoteNetworkData
 import com.w2sv.domain.networking.RemoteNetworkDataRepository
 import com.w2sv.domain.networking.WifiStatus
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.domain.widget.WidgetConfigSource
+import com.w2sv.domain.wifiproperty.AccessPointNames
+import com.w2sv.domain.wifiproperty.ResolvedWifiProperty
 import com.w2sv.domain.wifiproperty.WifiProperty
+import com.w2sv.domain.wifiproperty.WifiPropertyResolver
+import com.w2sv.domain.wifiproperty.WifiPropertyValue
 import com.w2sv.domain.wifiproperty.presentation.SubscriptableText
 import com.w2sv.domain.wifiproperty.presentation.WifiPropertyPresentation
 import com.w2sv.domain.wifiproperty.presentation.WifiPropertyPresentationProvider
+import com.w2sv.domain.wifiproperty.txt
 import com.w2sv.wifiwidget.ui.screen.home.synchronization.ReconciledWifiInputs
 import com.w2sv.wifiwidget.ui.screen.home.synchronization.RemoteDataSynchronizer
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
@@ -45,15 +54,42 @@ class WifiStateProviderImplTest {
     private val propertyProvider = mockk<WifiPropertyPresentationProvider>(relaxed = true)
     private val locationProvider = mockk<IsLocationEnabled> { every { flow } returns locationEnabled }
 
-    private fun TestScope.provider() =
+    private fun TestScope.provider(presentations: WifiPropertyPresentationProvider = propertyProvider) =
         WifiStateProviderImpl(
             synchronizer,
             configSource,
-            propertyProvider,
+            presentations,
             repository,
             locationProvider,
             CoroutineScope(backgroundScope.coroutineContext + UnconfinedTestDispatcher(testScheduler))
         )
+
+    @Test fun `changing access point names recomputes BSSID rows from the same synchronized inputs`() =
+        runTest {
+            val bssid = "aa:bb:cc:dd:ee:ff"
+            val resolver = WifiPropertyResolver { _, _, _ ->
+                listOf(ResolvedWifiProperty(WifiProperty.BSSID, listOf(WifiPropertyValue(bssid.txt))))
+            }
+            val resources: Resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources
+            val names = AccessPointNames.Empty.with(Bssid(bssid), "Office")
+            val initialConfig = config.value.withUpdatedPropertyEnablement(WifiProperty.BSSID, true)
+            config.value = initialConfig
+            provider(WifiPropertyPresentationProvider(resolver, resources)).wifiState.test {
+                awaitItem()
+                inputs.emit(ReconciledWifiInputs(Connected, initialConfig.remoteDataConfig))
+                assertEquals(bssid, awaitItem().asConnectedOrNull!!.propertyPresentations.single().value)
+
+                config.value = initialConfig.copy(accessPointNames = names)
+                val named = awaitItem().asConnectedOrNull!!.propertyPresentations.single()
+                assertEquals("Office", named.value)
+                assertEquals(bssid, named.clipboardOverride?.value)
+
+                config.value = initialConfig
+                assertEquals(bssid, awaitItem().asConnectedOrNull!!.propertyPresentations.single().value)
+            }
+            coVerify(exactly = 0) { repository.refresh(any()) }
+            assertEquals(initialConfig.remoteDataConfig, config.value.remoteDataConfig)
+        }
 
     @Test fun `property reorder updates presentation without synchronized inputs`() =
         runTest {
