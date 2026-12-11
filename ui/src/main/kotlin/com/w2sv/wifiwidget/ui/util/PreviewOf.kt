@@ -12,6 +12,8 @@ import com.w2sv.wifiwidget.ui.designsystem.LocalSnackbarHostState
 import com.w2sv.wifiwidget.ui.designsystem.theme.WifiWidgetTheme
 import com.w2sv.wifiwidget.ui.location.capability.access.LocalLocationAccessCapability
 import com.w2sv.wifiwidget.ui.location.capability.access.PreviewLocationAccessCapability
+import com.w2sv.wifiwidget.ui.util.snackbar.LocalSnackbarVisibility
+import com.w2sv.wifiwidget.ui.util.snackbar.SnackbarVisibility
 
 @Composable
 fun PreviewOf(
@@ -31,6 +33,7 @@ fun PreviewOf(
             LocalAppVersionName provides "Preview",
             LocalLocationAccessCapability provides PreviewLocationAccessCapability(),
             LocalSnackbarHostState provides SnackbarHostState(),
+            LocalSnackbarVisibility provides SnackbarVisibility(),
             content = content
         )
     }
