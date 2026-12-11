@@ -19,7 +19,7 @@ google-ksp = "2.3.14"
 junit = "4.13.2"
 kotlin = "2.4.21"
 kotlinxCoroutines = "1.11.0"
-ktlint = "14.2.0"
+ktlint = "15.0.1"
 # @keep
 ktlintEngine = "1.8.0"
 moduleGraph = "2.9.1"
