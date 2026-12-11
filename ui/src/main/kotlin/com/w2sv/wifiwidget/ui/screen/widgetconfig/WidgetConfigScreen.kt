@@ -35,6 +35,29 @@ import com.w2sv.wifiwidget.ui.util.PreviewOf
 import com.w2sv.wifiwidget.ui.util.PreviewScreens
 import kotlinx.coroutines.flow.emptyFlow
 
+@PreviewScreens
+@Composable
+private fun WidgetConfigScreenPrev() {
+    PreviewOf {
+        WidgetConfigScreen(
+            config = WidgetConfig.default,
+            updateConfig = {},
+            configEditState = ConfigEditState(
+                { true },
+                { WidgetConfig.default },
+                {},
+                {},
+                emptyFlow()
+            ),
+            showDialog = {},
+            accessPointConnection = AccessPointConnection.Disconnected,
+            openAccessPointSheet = {},
+            onBackButtonClick = {},
+            state = LazyListState(firstVisibleItemIndex = 0)
+        )
+    }
+}
+
 @Composable
 internal fun WidgetConfigScreen(
     config: WidgetConfig,
@@ -91,29 +114,6 @@ internal fun WidgetConfigScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-        )
-    }
-}
-
-@PreviewScreens
-@Composable
-private fun Prev() {
-    PreviewOf {
-        WidgetConfigScreen(
-            config = WidgetConfig.default,
-            updateConfig = {},
-            configEditState = ConfigEditState(
-                { true },
-                { WidgetConfig.default },
-                {},
-                {},
-                emptyFlow()
-            ),
-            showDialog = {},
-            accessPointConnection = AccessPointConnection.Disconnected,
-            openAccessPointSheet = {},
-            onBackButtonClick = {},
-            state = LazyListState(firstVisibleItemIndex = 0)
         )
     }
 }
