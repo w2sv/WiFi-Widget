@@ -10,9 +10,14 @@ import android.content.pm.ResolveInfo
 import android.provider.Settings
 import androidx.glance.appwidget.action.RunCallbackAction
 import androidx.glance.appwidget.action.StartActivityIntentAction
+import androidx.test.core.app.ApplicationProvider
+import com.w2sv.domain.networking.Bssid
+import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.WifiPropertyResolutionError
+import com.w2sv.domain.wifiproperty.presentation.ClipboardContent
 import com.w2sv.domain.wifiproperty.presentation.SubscriptableText
 import com.w2sv.domain.wifiproperty.presentation.WifiPropertyPresentation
+import com.w2sv.domain.wifiproperty.presentation.withAccessPointName
 import com.w2sv.widget.di.GlanceWidgetEntryPoint
 import com.w2sv.widget.di.glanceWidgetEntryPoint
 import com.w2sv.widget.ui.actions.clipboard.CopyToClipboardActivity
@@ -77,6 +82,30 @@ class WidgetActionFactoryTest {
         assertEquals(CopyToClipboardActivity.Payload("IP Public", "displayed value"), CopyToClipboardActivity.Payload.fromIntent(intent))
 
         listOf("", " \t").forEach { value -> assertNull(WidgetActionFactory.property(context, presentation(value = value))) }
+    }
+
+    @Test fun `copying a named access point uses its canonical BSSID`() {
+        val bssid = "aa:bb:cc:dd:ee:ff"
+        val raw = WifiPropertyPresentation(SubscriptableText("BSSID"), bssid)
+        val names = AccessPointNames.Empty.with(Bssid(bssid), "Office")
+        val resources = ApplicationProvider.getApplicationContext<Context>().resources
+        val presentation = raw.withAccessPointName(names, resources)
+
+        val action = WidgetActionFactory.property(context, presentation) as StartActivityIntentAction
+        assertEquals("Office", presentation.value)
+        assertEquals(CopyToClipboardActivity.Payload("BSSID", bssid), CopyToClipboardActivity.Payload.fromIntent(action.intent))
+    }
+
+    @Test fun `clipboard override is independent of the displayed property and respects errors`() {
+        val presentation = presentation().copy(clipboardOverride = ClipboardContent("Copy label", "Copy value"))
+        val action = WidgetActionFactory.property(context, presentation) as StartActivityIntentAction
+        assertEquals(CopyToClipboardActivity.Payload("Copy label", "Copy value"), CopyToClipboardActivity.Payload.fromIntent(action.intent))
+        val blocked = WidgetActionFactory.property(
+            context,
+            presentation.copy(resolutionError = WifiPropertyResolutionError.NoLocationAccessPermission)
+        ) as StartActivityIntentAction
+        assertEquals(destination, blocked.intent.component)
+        assertNull(WidgetActionFactory.property(context, presentation.copy(clipboardOverride = ClipboardContent("Copy label", " "))))
     }
 
     @Test

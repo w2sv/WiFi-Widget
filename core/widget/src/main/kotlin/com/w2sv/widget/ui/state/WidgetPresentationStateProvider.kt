@@ -127,6 +127,7 @@ internal class WidgetPresentationStateProvider @Inject constructor(
             enabledProperties = config.enabledProperties,
             enabledIpSettings = config::enabledIpSettings,
             remoteNetworkData = remoteSnapshot,
+            accessPointNames = config.accessPointNames,
             onUnresolved = availability::batterySaverPlaceholderFor
         ).map { (property, presentation) ->
             val index = nextRowIndex[property] ?: 0

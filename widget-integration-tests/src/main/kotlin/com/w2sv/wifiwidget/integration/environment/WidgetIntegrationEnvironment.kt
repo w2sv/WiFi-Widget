@@ -3,6 +3,7 @@ package com.w2sv.wifiwidget.integration.environment
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.test.platform.app.InstrumentationRegistry
@@ -127,34 +128,41 @@ class WidgetIntegrationEnvironment(workerFactory: HiltWorkerFactory, val http: T
                 instrumentation.uiAutomation.executeShellCommand(command)
             ).bufferedReader().use { it.readText().trim() }
 
-        // Disable Android's internet connectivity validation probes.
-        shell("settings put global captive_portal_mode 0")
-
-        check(shell("settings get global captive_portal_mode") == "0") {
-            "Failed to disable captive portal detection"
-        }
-
-        // Reconnect Wi-Fi so Android applies the setting to a new network.
-        shell("svc wifi disable")
-
         val wifiManager = context.getSystemService(WifiManager::class.java)
-        await("Wi-Fi disabled", timeoutMs = 30_000) {
-            !wifiManager.isWifiEnabled
+        if (shell("settings get global captive_portal_mode") != "0") {
+            // Reconnect once so Android applies the disabled validation probes to a new connection.
+            shell("settings put global captive_portal_mode 0")
+            check(shell("settings get global captive_portal_mode") == "0") {
+                "Failed to disable captive portal detection"
+            }
+
+            if (wifiManager.isWifiEnabled) {
+                shell("svc wifi disable")
+                await("Wi-Fi disabled") { !wifiManager.isWifiEnabled }
+            }
         }
 
-        shell("svc wifi enable")
+        if (!wifiManager.isWifiEnabled) {
+            shell("svc wifi enable")
+            await("Wi-Fi enabled") { wifiManager.isWifiEnabled }
+        }
+
+        // A fresh managed emulator can see AndroidWifi before it has a saved connection.
+        if (Build.HARDWARE == "ranchu" && !hasUsableWifi() && shell("cmd wifi list-networks") == "No networks") {
+            shell("cmd wifi connect-network AndroidWifi open")
+        }
     }
 
-    private fun awaitUsableWifi() {
+    private fun awaitUsableWifi() =
+        await("connected, validated Wi-Fi default route", timeoutMs = 60_000, condition = ::hasUsableWifi)
+
+    private fun hasUsableWifi(): Boolean {
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
-        await("connected, validated Wi-Fi default route", timeoutMs = 60_000) {
-            val network = connectivity.activeNetwork
-            val capabilities = network?.let(connectivity::getNetworkCapabilities)
-            dependencies.wifiStatusSource().snapshot() == WifiStatus.Connected &&
-                network != null &&
-                capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
-                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-        }
+        val network = connectivity.activeNetwork ?: return false
+        val capabilities = connectivity.getNetworkCapabilities(network) ?: return false
+        return dependencies.wifiStatusSource().snapshot() == WifiStatus.Connected &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
     private fun diagnostics(): String {

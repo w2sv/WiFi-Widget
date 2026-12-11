@@ -24,6 +24,7 @@ import com.w2sv.wifiwidget.ui.designsystem.NestedSettingsTokens
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigItem
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigItemLayout
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigListTokens
+import com.w2sv.wifiwidget.ui.designsystem.configlist.rememberExpandableListState
 import com.w2sv.wifiwidget.ui.designsystem.nestedContentBackground
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigDialog
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.WidgetConfigListDimens
@@ -45,7 +46,10 @@ internal fun RefreshingConfigCard(
         ConfigItemLayout(
             item = refreshingConfig(refreshing, updateRefreshing, showDialog),
             modifier = Modifier.padding(start = ConfigListTokens.startPaddingIfNoToggleButton, end = ConfigListTokens.checkRowEndPadding),
-            allowCollapsing = false,
+            expansionState = rememberExpandableListState(
+                isPropertyEnabled = refreshing.refreshPeriodically,
+                allowCollapsing = false
+            ),
             expandedContent = { RefreshIntervalSubSettings(refreshing, showDialog) }
         )
     }

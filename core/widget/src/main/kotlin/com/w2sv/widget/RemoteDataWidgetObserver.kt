@@ -1,6 +1,8 @@
 package com.w2sv.widget
 
 import com.w2sv.common.di.qualifier.AppDefaultScope
+import com.w2sv.domain.networking.AccessPointConnection
+import com.w2sv.domain.networking.AccessPointConnectionSource
 import com.w2sv.domain.networking.NetworkAvailabilitySnapshot
 import com.w2sv.domain.networking.NetworkAvailabilitySource
 import com.w2sv.domain.networking.RemoteNetworkDataRepository
@@ -42,6 +44,7 @@ import slimber.log.e
 class RemoteDataWidgetObserver @Inject internal constructor(
     private val remoteNetworkDataRepository: RemoteNetworkDataRepository,
     private val wifiStatusSource: WifiStatusSource,
+    private val accessPointConnectionSource: AccessPointConnectionSource,
     private val networkAvailabilitySource: NetworkAvailabilitySource,
     private val widgetConfigSource: WidgetConfigSource,
     private val workScheduler: WifiWidgetWorkScheduler,
@@ -114,20 +117,26 @@ class RemoteDataWidgetObserver @Inject internal constructor(
         }
     }
 
-    /** Tracks connection identity as well as status, since either can change the displayed rows. */
+    /** Tracks general connectivity, network identity, and AP identity for presentation invalidation. */
     private suspend fun observeWifiConnections() {
         var previous: ObservedWifiConnection? = null
-        // The first emission establishes a baseline; later callback events can represent
-        // a new Network even while Wi-Fi status remains ConnectedInactive.
+        // Wi-Fi observations also cover reassociation and changes to identifier availability.
         wifiStatusSource.status.collect { status ->
             runOrHandle(onFailure = { exception ->
                 e { "Failed requesting widget render after Wi-Fi change: error=$exception" }
             }) {
-                val current = ObservedWifiConnection(status, wifiStatusSource.connectedWifiIdentity())
-                if (previous != null && previous != current && widgetStatus.hasInstalledWidgets) {
+                val current = ObservedWifiConnection(
+                    status = status,
+                    identity = wifiStatusSource.connectedWifiIdentity(),
+                    accessPoint = accessPointConnectionSource.snapshot()
+                )
+                val before = previous
+                if (before != null && before != current && widgetStatus.hasInstalledWidgets) {
                     // Presentation reconciles its own route before exposing remote rows.
                     widgetManager.render()
-                    if (status.isConnected) scheduleRecoveryAfterWifiChange()
+                    if (status.isConnected && (before.status != status || before.identity != current.identity)) {
+                        scheduleRecoveryAfterWifiChange()
+                    }
                 }
                 previous = current
             }
@@ -182,8 +191,8 @@ class RemoteDataWidgetObserver @Inject internal constructor(
     }
 }
 
-/** A Wi-Fi observation includes identity because two connections can share the same status. */
-private data class ObservedWifiConnection(val status: WifiStatus, val identity: Long?)
+/** The network identity, AP association, and status can each change independently. */
+private data class ObservedWifiConnection(val status: WifiStatus, val identity: Long?, val accessPoint: AccessPointConnection)
 
 /** Tracks the default route's identity, usability, and transport-dependent presentation eligibility. */
 private data class ObservedDefaultEgress(val identity: Long?, val isUsable: Boolean, val isDirectWifi: Boolean, val isVpn: Boolean)

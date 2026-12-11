@@ -3,6 +3,7 @@ package com.w2sv.domain.wifiproperty.presentation
 import android.content.res.Resources
 import com.w2sv.core.resources.R
 import com.w2sv.domain.networking.RemoteNetworkData
+import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.WifiProperty
 import com.w2sv.domain.wifiproperty.WifiPropertyResolver
 import com.w2sv.domain.wifiproperty.WifiPropertyValue
@@ -20,15 +21,24 @@ class WifiPropertyPresentationProvider(private val resolver: WifiPropertyResolve
         enabledProperties: List<WifiProperty>,
         enabledIpSettings: (WifiProperty.IpProperty) -> List<IpSetting>,
         remoteNetworkData: RemoteNetworkData,
+        accessPointNames: AccessPointNames = AccessPointNames.Empty,
         onUnresolved: (WifiProperty) -> WifiPropertyValue? = { null }
-    ): List<WifiPropertyPresentation> =
-        withProperties(enabledProperties, enabledIpSettings, remoteNetworkData, onUnresolved).map { it.second }
+    ): List<WifiPropertyPresentation> {
+        val occurrences = mutableMapOf<WifiProperty, Int>()
+        return withProperties(enabledProperties, enabledIpSettings, remoteNetworkData, accessPointNames, onUnresolved)
+            .map { (property, presentation) ->
+                val index = occurrences.getOrDefault(property, 0)
+                occurrences[property] = index + 1
+                presentation.copy(stableKey = "${property.protoId}:$index")
+            }
+    }
 
     /** Retains source identity for widget rows, including properties with multiple values. */
     suspend fun withProperties(
         enabledProperties: List<WifiProperty>,
         enabledIpSettings: (WifiProperty.IpProperty) -> List<IpSetting>,
         remoteNetworkData: RemoteNetworkData,
+        accessPointNames: AccessPointNames = AccessPointNames.Empty,
         onUnresolved: (WifiProperty) -> WifiPropertyValue? = { null }
     ): List<Pair<WifiProperty, WifiPropertyPresentation>> =
         withContext(Dispatchers.Default) {
@@ -40,7 +50,14 @@ class WifiPropertyPresentationProvider(private val resolver: WifiPropertyResolve
                 resolution.property.toPresentations(
                     values = resolution.values.ifEmpty { listOfNotNull(onUnresolved(resolution.property)) },
                     resources = resources
-                ).map { resolution.property to it }
+                ).map { presentation ->
+                    val displayed = if (resolution.property == WifiProperty.BSSID && resolution.values.isNotEmpty()) {
+                        presentation.withAccessPointName(accessPointNames, resources)
+                    } else {
+                        presentation
+                    }
+                    resolution.property to displayed
+                }
             }
         }
 }

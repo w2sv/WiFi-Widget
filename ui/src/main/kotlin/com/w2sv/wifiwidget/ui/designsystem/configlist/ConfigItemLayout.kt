@@ -24,7 +24,6 @@ import com.w2sv.composed.animation.shakenBy
 import com.w2sv.composed.ui.thenIfNotNull
 import com.w2sv.core.resources.R
 import com.w2sv.kotlinutils.makeIf
-import com.w2sv.wifiwidget.ui.designsystem.BelowEndAnchoring
 import com.w2sv.wifiwidget.ui.designsystem.IconDefaults
 import com.w2sv.wifiwidget.ui.designsystem.InfoIcon
 import com.w2sv.wifiwidget.ui.designsystem.Margins
@@ -42,59 +41,20 @@ fun ConfigItemLayout(
     expandButtonModifier: Modifier = Modifier,
     fontSize: TextUnit = TextUnit.Unspecified,
     padStartIfNoExpandButton: Boolean = false,
-    allowCollapsing: Boolean = true,
     shakeOnRejectedChange: Boolean = false,
+    expansionState: ExpandableListState? = null,
     expandedContent: (@Composable () -> Unit)? = null
 ) {
-    val shakeController = makeIf(shakeOnRejectedChange) {
-        remember { ShakeController(decay = 0f, frequencyHz = 4f) }
-    }
+    val shakeController = makeIf(shakeOnRejectedChange) { remember { ShakeController(decay = 0f, frequencyHz = 4f) } }
     val scope = rememberCoroutineScope()
-    val hasExpandedContent = expandedContent != null
-    val expandableListState = makeIf(hasExpandedContent) {
-        rememberExpandableListState(
-            isPropertyEnabled = item.isChecked(),
-            allowCollapsing = allowCollapsing
-        )
-    }
 
     TLayout(
-        central = {
-            Text(
-                text = stringResource(id = item.property.labelRes),
-                fontSize = fontSize,
-                color = colorScheme.onBackground.orAlphaDecreasedIf(!item.isChecked())
-            )
-        },
         modifier = modifier
             .fillMaxWidth()
-            .thenIfNotNull(shakeController) { shakenBy(it) },
-        below = when {
-            hasExpandedContent -> {
-                {
-                    VerticalAnimatedVisibility(visible = expandableListState?.isExpanded == true) {
-                        expandedContent.invoke()
-                    }
-                }
-            }
-
-            item.supportingTextRes != null -> {
-                { SupportingText(text = stringResource(item.supportingTextRes)) }
-            }
-
-            else -> null
-        },
-        belowEndAnchoring = if (hasExpandedContent) BelowEndAnchoring.ParentEnd else BelowEndAnchoring.CentralEnd,
-        belowMargins = if (hasExpandedContent) {
-            Margins(
-                top = NestedSettingsTokens.topMargin,
-                start = NestedSettingsTokens.containerStartOffset
-            )
-        } else {
-            Margins.empty
-        },
-        leading = {
-            expandableListState?.run {
+            .thenIfNotNull(shakeController) { shakenBy(it) }
+    ) {
+        leading {
+            expansionState?.run {
                 if (allowCollapsing) {
                     ExpandCollapseButton(
                         expand = isExpanded,
@@ -109,15 +69,40 @@ fun ConfigItemLayout(
                     Spacer(modifier = Modifier.width(ConfigListTokens.expandCollapseButtonWidth))
                 }
             }
-        },
-        trailing = {
+        }
+        central {
+            Text(
+                text = stringResource(id = item.property.labelRes),
+                fontSize = fontSize,
+                color = colorScheme.onBackground.orAlphaDecreasedIf(!item.isChecked())
+            )
+        }
+        trailing {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CheckableTrailingContent(item) {
-                    shakeController?.let { controller -> scope.launch { controller.shake() } }
-                }
+                CheckableTrailingContent(
+                    item = item,
+                    shake = { shakeController?.let { controller -> scope.launch { controller.shake() } } }
+                )
             }
         }
-    )
+        when {
+            expandedContent != null -> below(
+                anchors = { defaults.copy(end = parent.end) },
+                margins = Margins(
+                    top = NestedSettingsTokens.topMargin,
+                    start = NestedSettingsTokens.containerStartOffset
+                )
+            ) {
+                VerticalAnimatedVisibility(visible = checkNotNull(expansionState).isExpanded) {
+                    expandedContent.invoke()
+                }
+            }
+
+            item.supportingTextRes != null -> below {
+                SupportingText(text = stringResource(item.supportingTextRes))
+            }
+        }
+    }
 }
 
 @Composable

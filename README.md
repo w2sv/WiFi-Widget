@@ -42,6 +42,7 @@
 
 - **Wi-Fi information at a glance:** View connection status and details in the app or directly on your home screen.
 - **Flexible property selection:** Choose which information to display, configure its presentation, and rearrange properties to suit your needs.
+- **Custom access point names:** Assign recognizable names to Wi-Fi access points to distinguish between them, even when they share the same SSID.
 - **Customizable widget appearance:** Adjust light/dark mode, dynamic or custom colors, background opacity, font size, and value alignment. Resize the widget using your launcher.
 - **Local and internet-derived network details:** Inspect IP addresses, network configuration, public IP, approximate IP-based location, ISP, and ASN.
 - **Quick interactions:** Tap property rows to copy values, refresh the widget manually, or open Android's Wi-Fi settings.
@@ -52,7 +53,7 @@
 
 | Category                      | Properties                                                                                                              |
 |-------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| **Connection**                | SSID, BSSID, frequency, channel, link speed, RSSI, signal strength, Wi-Fi standard, Wi-Fi generation, security protocol |
+| **Connection**                | SSID, BSSID (with custom access point names), frequency, channel, link speed, RSSI, signal strength, Wi-Fi standard, Wi-Fi generation, security protocol |
 | **IP addresses**              | Loopback, site-local, link-local, unique-local, multicast, global-unicast, public IP                                    |
 | **Network configuration**     | Gateway, DNS, DHCP, NAT64 prefix                                                                                        |
 | **IP-based location**         | Postal code, district, city, region, country, continent, coordinates                                                    |
@@ -90,6 +91,8 @@ Android's Battery Saver can restrict access to network information or background
 ## Privacy & permissions
 
 WiFi Widget uses Android's location permission for location-sensitive Wi-Fi identifiers, such as SSID and BSSID. You do not need to grant it to use properties that don't require it.
+
+Custom access point names and their associated Wi-Fi identifiers are stored as part of your local widget configuration and are not sent to external network information services.
 
 If you enable internet-derived properties, the app contacts external services: [ipify](https://www.ipify.org/) for public IP addresses and [ip-api.com](https://ip-api.com/) for IP-based location and network information. These lookups are based on your internet-facing IP address, not GPS coordinates; IP-based locations are approximate. The current ip-api.com integration uses unencrypted HTTP, while ipify requests use HTTPS.
 

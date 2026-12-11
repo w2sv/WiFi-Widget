@@ -1,6 +1,7 @@
 package com.w2sv.domain.widget
 
 import com.w2sv.domain.networking.RemoteDataConfig
+import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.WifiProperty
 import com.w2sv.domain.wifiproperty.WifiPropertyConfig
 import com.w2sv.domain.wifiproperty.settings.IpSetting
@@ -14,6 +15,7 @@ import com.w2sv.kotlinutils.update
 data class WidgetConfig(
     val propertyConfig: Map<WifiProperty, WifiPropertyConfig<WifiPropertySetting>>,
     val propertyOrder: List<WifiProperty>,
+    val accessPointNames: AccessPointNames = AccessPointNames.Empty,
     val appearance: WidgetAppearance,
     val refreshing: WidgetRefreshing,
     val utilities: Map<WidgetUtility, Boolean>

@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.wifiwidget.library)
+    alias(libs.plugins.kotlin.parcelize)
 }
 
 dependencies {
