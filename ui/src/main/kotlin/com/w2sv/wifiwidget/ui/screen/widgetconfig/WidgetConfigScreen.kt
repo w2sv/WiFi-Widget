@@ -31,14 +31,14 @@ import com.w2sv.wifiwidget.ui.designsystem.AppSnackbarHost
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.editing.ConfigEditState
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.editing.EditingFabButtonRow
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties.AccessPointSheetPage
-import com.w2sv.wifiwidget.ui.util.PreviewOf
-import com.w2sv.wifiwidget.ui.util.PreviewScreens
+import com.w2sv.wifiwidget.ui.util.PreviewFormFactors
+import com.w2sv.wifiwidget.ui.util.WifiWidgetPreview
 import kotlinx.coroutines.flow.emptyFlow
 
-@PreviewScreens
+@PreviewFormFactors
 @Composable
 private fun WidgetConfigScreenPrev() {
-    PreviewOf {
+    WifiWidgetPreview {
         WidgetConfigScreen(
             config = WidgetConfig.default,
             updateConfig = {},

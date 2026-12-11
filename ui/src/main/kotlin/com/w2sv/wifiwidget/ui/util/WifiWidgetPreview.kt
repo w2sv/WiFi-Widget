@@ -1,5 +1,6 @@
 package com.w2sv.wifiwidget.ui.util
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,13 +17,13 @@ import com.w2sv.wifiwidget.ui.util.snackbar.LocalSnackbarVisibility
 import com.w2sv.wifiwidget.ui.util.snackbar.SnackbarVisibility
 
 @Composable
-fun PreviewOf(
-    useDarkTheme: Boolean = false,
+fun WifiWidgetPreview(
+    useDarkTheme: Boolean = isSystemInDarkTheme(),
     useAmoledBlackTheme: Boolean = false,
     useDynamicColors: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    check(LocalInspectionMode.current) { "Calling preview composable outside of preview" }
+    check(LocalInspectionMode.current) { "WifiWidgetPreview must only be used in Compose previews." }
 
     WifiWidgetTheme(
         useDarkTheme = useDarkTheme,
@@ -39,7 +40,11 @@ fun PreviewOf(
     }
 }
 
-@Preview(name = "Phone", device = PHONE, showSystemUi = true)
+@Preview(
+    name = "Phone",
+    device = PHONE,
+    showSystemUi = true
+)
 @Preview(
     name = "Phone - Landscape",
     device = "spec:width=411dp,height=891dp,orientation=landscape,dpi=420",
@@ -50,5 +55,9 @@ fun PreviewOf(
     device = "spec:width=1280dp,height=800dp,dpi=240,orientation=portrait",
     showSystemUi = true
 )
-@Preview(name = "Tablet - Landscape", device = TABLET, showSystemUi = true)
-annotation class PreviewScreens
+@Preview(
+    name = "Tablet - Landscape",
+    device = TABLET,
+    showSystemUi = true
+)
+annotation class PreviewFormFactors

@@ -27,6 +27,8 @@ These guidelines apply to the application's Compose UI. Follow [Kotlin guideline
 
 ## Visual verification
 
+Keep annotated preview composables in the same source file as the implementation they preview. Move shared fixtures or substantial preview setup to separate files when that improves reuse or readability.
+
 Use the official Android CLI to inspect Compose previews
 when implementing or modifying UI components.
 

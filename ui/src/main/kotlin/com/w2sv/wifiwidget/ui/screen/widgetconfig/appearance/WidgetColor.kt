@@ -6,9 +6,9 @@ import com.w2sv.core.resources.R
 import com.w2sv.domain.widget.WidgetColoringStrategy
 
 internal enum class WidgetColor(@StringRes val labelRes: Int) {
-    Background(R.string.background),
-    Primary(R.string.primary),
-    Secondary(R.string.secondary)
+    Background(R.string.widget_color_background),
+    Primary(R.string.widget_color_labels),
+    Secondary(R.string.widget_color_values)
 }
 
 internal operator fun WidgetColoringStrategy.Custom.get(color: WidgetColor): Int =
@@ -26,10 +26,3 @@ internal fun WidgetColoringStrategy.Custom.set(color: WidgetColor, @ColorInt val
             WidgetColor.Secondary -> colors.copy(secondary = value)
         }
     )
-
-@get:StringRes
-internal val WidgetColoringStrategy.labelRes: Int
-    get() = when (this) {
-        is Preset -> R.string.theme
-        is Custom -> R.string.custom
-    }

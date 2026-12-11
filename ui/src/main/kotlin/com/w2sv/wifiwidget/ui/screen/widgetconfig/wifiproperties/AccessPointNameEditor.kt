@@ -237,9 +237,9 @@ private fun AccessPointNameForm(
 
 @StringRes
 private fun manualBssidError(bssid: Bssid?, names: AccessPointNames): Int? =
-    when {
-        bssid == null -> R.string.invalid_bssid
-        bssid in names.entries -> R.string.duplicate_access_point_bssid
+    when (bssid) {
+        null -> R.string.invalid_bssid
+        in names.entries -> R.string.duplicate_access_point_bssid
         else -> null
     }
 

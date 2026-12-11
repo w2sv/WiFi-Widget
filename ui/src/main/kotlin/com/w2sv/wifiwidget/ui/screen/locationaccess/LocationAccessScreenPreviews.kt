@@ -6,7 +6,7 @@ import com.w2sv.domain.location.LocationPermissionLevel
 import com.w2sv.wifiwidget.ui.location.LocationAccessAvailability
 import com.w2sv.wifiwidget.ui.screen.locationaccess.state.LocationAccessScreenActions
 import com.w2sv.wifiwidget.ui.screen.locationaccess.state.LocationAccessScreenState
-import com.w2sv.wifiwidget.ui.util.PreviewOf
+import com.w2sv.wifiwidget.ui.util.WifiWidgetPreview
 
 private const val LANDSCAPE_DEVICE = "spec:width=411dp,height=891dp,orientation=landscape,dpi=420"
 
@@ -65,7 +65,7 @@ private fun OnboardingForegroundRequestPendingPrev() {
 
 @Composable
 private fun LocationAccessScreenPreview(state: LocationAccessScreenState) {
-    PreviewOf {
+    WifiWidgetPreview {
         LocationAccessScreen(state = state, actions = previewActions)
     }
 }

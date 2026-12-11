@@ -17,7 +17,6 @@
     <string name="theme">Motív</string>
     <string name="wifi_properties">Vlastnosti WiFi</string>
     <string name="refreshing">Obnovenie</string>
-    <string name="theme_button_cd">Nastaviť motív %s.</string>
     <string name="learn_more">Zistiť viac</string>
     <string name="info_icon_cd">Otvoriť informačné okno %s.</string>
     <string name="expand_settings_cd">Rozbaliť nastavenia %s.</string>
@@ -58,7 +57,7 @@
     <string name="interval">Interval</string>
     <string name="interval_shorter_than_15_minutes_not_possible">Interval kratší ako 15 minút nie je možný.</string>
     <string name="reset">Obnoviť</string>
-    <string name="leave_at_least_one_address_version_enabled">Aspoň jedna verzia adresy musí zostať povolená.</string>
+    <string name="ip_versions_both">Obe</string>
     <string name="leave_at_least_one_property_enabled">Aspoň jednu vlastnosť nechajte povolenú.</string>
     <string name="amoled_black">AMOLED čierna</string>
     <string name="amoled_black_explanation">Použiť motív s vyšším kontrastom</string>
@@ -149,9 +148,9 @@
     <string name="unique_local_ip">Unikátna lokálna IP (ULA)</string>
     <string name="global_unicast_ip">Globálna unicastová IP (GUA)</string>
     <string name="mc">MC</string>
-    <string name="background">Pozadie</string>
-    <string name="primary">Primárna</string>
-    <string name="secondary">Sekundárna</string>
+    <string name="widget_color_background">Pozadie</string>
+    <string name="widget_color_labels">Popisy</string>
+    <string name="widget_color_values">Hodnoty</string>
     <string name="custom">Vlastný</string>
     <string name="loopback_ip">Loopback IP</string>
     <string name="rssi">RSSI</string>

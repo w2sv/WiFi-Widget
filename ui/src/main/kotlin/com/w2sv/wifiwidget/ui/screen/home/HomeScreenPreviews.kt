@@ -7,8 +7,8 @@ import com.w2sv.domain.wifiproperty.presentation.SubscriptableText
 import com.w2sv.domain.wifiproperty.presentation.WifiPropertyPresentation
 import com.w2sv.wifiwidget.ui.designsystem.theme.ThemeController
 import com.w2sv.wifiwidget.ui.screen.home.model.wifistate.WifiState
-import com.w2sv.wifiwidget.ui.util.PreviewOf
-import com.w2sv.wifiwidget.ui.util.PreviewScreens
+import com.w2sv.wifiwidget.ui.util.PreviewFormFactors
+import com.w2sv.wifiwidget.ui.util.WifiWidgetPreview
 import kotlinx.coroutines.flow.emptyFlow
 
 @Preview
@@ -39,7 +39,7 @@ private fun LandscapeConnectedWithoutPropertiesPrev() {
     HomeScreenPreview(WifiState.Connected(WifiStatus.Connected, emptyList()))
 }
 
-@PreviewScreens
+@PreviewFormFactors
 @Composable
 private fun ConnectedPrev() {
     HomeScreenPreview(previewConnectedState)
@@ -69,7 +69,7 @@ private val previewConnectedState =
 
 @Composable
 private fun HomeScreenPreview(wifiState: WifiState) {
-    PreviewOf {
+    WifiWidgetPreview {
         HomeScreen(
             themeController = ThemeController.Default,
             wifiState = wifiState,

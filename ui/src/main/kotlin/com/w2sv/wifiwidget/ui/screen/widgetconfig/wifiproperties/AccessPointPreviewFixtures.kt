@@ -1,6 +1,5 @@
 package com.w2sv.wifiwidget.ui.screen.widgetconfig.wifiproperties
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.BottomSheetDefaults
@@ -16,7 +15,7 @@ import com.w2sv.domain.networking.Bssid
 import com.w2sv.domain.networking.Ssid
 import com.w2sv.domain.wifiproperty.AccessPointName
 import com.w2sv.domain.wifiproperty.AccessPointNames
-import com.w2sv.wifiwidget.ui.util.PreviewOf
+import com.w2sv.wifiwidget.ui.util.WifiWidgetPreview
 
 private val livingRoomBssid = Bssid("28:87:10:33:54:71")
 internal val officeBssid = Bssid("28:87:10:33:54:72")
@@ -75,7 +74,7 @@ internal class AccessPointOverviewPreviewProvider : PreviewParameterProvider<Acc
 
 @Composable
 internal fun AccessPointSheetPreview(content: @Composable () -> Unit) {
-    PreviewOf(useDarkTheme = isSystemInDarkTheme()) {
+    WifiWidgetPreview {
         Surface(modifier = Modifier.width(400.dp), color = BottomSheetDefaults.ContainerColor) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 BottomSheetDefaults.DragHandle()

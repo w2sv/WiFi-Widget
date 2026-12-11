@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertRangeInfoEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -36,11 +37,12 @@ class LocationAccessConfigurationStateTest {
     @Test
     fun `temporary recovery preserves configuration destination dialog and unsaved appearance edits`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        val backgroundOpacityLabel = context.getString(R.string.background_opacity)
         val configIntent = Intent(context, WidgetConfigActivity::class.java)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 42)
 
         ActivityScenario.launch<WidgetConfigActivity>(configIntent).use { configuration ->
-            composeRule.onNodeWithContentDescription(context.getString(R.string.background_opacity))
+            composeRule.onNodeWithContentDescription(backgroundOpacityLabel)
                 .performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
             composeRule.onNodeWithText(context.getString(R.string.apply)).assertIsDisplayed()
             composeRule.onNodeWithTag("widget_config_list").performScrollToNode(hasText(context.getString(R.string.ssid)))
@@ -62,8 +64,8 @@ class LocationAccessConfigurationStateTest {
             composeRule.onNodeWithText(context.getString(R.string.ssid_description)).assertExists()
             composeRule.onNodeWithText(context.getString(R.string.close)).performClick()
             composeRule.onNodeWithText(context.getString(R.string.apply)).assertExists()
-            composeRule.onNodeWithTag("widget_config_list").performScrollToNode(hasText(context.getString(R.string.background_opacity)))
-            composeRule.onNodeWithContentDescription(context.getString(R.string.background_opacity))
+            composeRule.onNodeWithTag("widget_config_list").performScrollToNode(hasContentDescription(backgroundOpacityLabel))
+            composeRule.onNodeWithContentDescription(backgroundOpacityLabel)
                 .assertRangeInfoEquals(ProgressBarRangeInfo(0.5f, 0f..1f, steps = 9))
         }
     }

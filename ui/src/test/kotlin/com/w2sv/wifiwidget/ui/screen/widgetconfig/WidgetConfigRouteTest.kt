@@ -31,6 +31,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -204,7 +205,7 @@ class WidgetConfigRouteTest {
         val roamed = AccessPointConnection.Identified(Bssid("aa:bb:cc:dd:ee:01"), Ssid("Guest Wi-Fi"))
         expandBssidSettings(names)
         observeAccessPoint(displayed)
-        composeRule.onNodeWithTag("widget_config_list").performScrollToNode(hasText("Name current access point"))
+        composeRule.onNodeWithTag("widget_config_list").performScrollToKey(WifiProperty.BSSID.protoId)
         val nameCurrent = inlineNameCurrentAction().assertIsDisplayed()
         val inSheet = hasAnyAncestor(isDialog())
 

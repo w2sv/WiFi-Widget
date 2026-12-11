@@ -62,7 +62,7 @@ import com.w2sv.core.resources.R
 import com.w2sv.wifiwidget.ui.AppUrl
 import com.w2sv.wifiwidget.ui.LocalAppVersionName
 import com.w2sv.wifiwidget.ui.designsystem.theme.ThemeController
-import com.w2sv.wifiwidget.ui.util.PreviewOf
+import com.w2sv.wifiwidget.ui.util.WifiWidgetPreview
 import java.util.Calendar
 
 @Composable
@@ -128,7 +128,7 @@ private fun NavDrawerSheet(
 @Preview(uiMode = UI_MODE_NIGHT_YES)
 @Composable
 private fun Prev() {
-    PreviewOf {
+    WifiWidgetPreview {
         NavDrawerSheet(
             drawerState = rememberDrawerState(DrawerValue.Open),
             themeController = ThemeController.Default,
