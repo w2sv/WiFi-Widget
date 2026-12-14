@@ -217,7 +217,7 @@ internal class RemoteNetworkDataRepositoryImpl @Inject constructor(
         return refreshMutex.withLock {
             d { "Remote data refresh lock acquired: onlyIfMissing=$onlyIfMissing, forWidget=$forWidget, wait=${requested.elapsedNow()}" }
             val config = widgetConfigSource.snapshot().remoteDataConfig
-            val (network, fetchPlan, reusableCompletion, revisionAtFetch) = synchronized(stateLock) {
+            (val network, val fetchPlan, val reusableCompletion, val revisionAtFetch = reconciliationRevision) = synchronized(stateLock) {
                 val defaultNetwork = connectivityManager.activeNetwork
                 val capabilities = defaultNetwork?.let(connectivityManager::getNetworkCapabilities)
                 val current = reconcile(config, defaultNetwork, capabilities)
@@ -424,7 +424,7 @@ private data class RemoteDataCache(
     fun withFetchResults(config: RemoteDataConfig, results: FetchResults): RemoteDataCache {
         val publicIps = data.publicIps.associateBy { it.version }.toMutableMap()
 
-        results.publicIps.forEach { (version, result) ->
+        results.publicIps.forEach { [version, result] ->
             result.getOrNull()?.let { publicIps[version] = it }
         }
 

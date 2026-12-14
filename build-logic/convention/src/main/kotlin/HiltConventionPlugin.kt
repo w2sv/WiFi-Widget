@@ -13,6 +13,9 @@ class HiltConventionPlugin : Plugin<Project> {
             dependencies {
                 "implementation"(library("google.dagger.hilt.android"))
                 "ksp"(library("google.dagger.hilt.android.compiler"))
+                // Keep Hilt's metadata reader aligned with the Kotlin compiler.
+                // Remove once Dagger natively supports Kotlin 2.5 metadata.
+                "ksp"(library("kotlin-metadata-jvm"))
             }
         }
     }

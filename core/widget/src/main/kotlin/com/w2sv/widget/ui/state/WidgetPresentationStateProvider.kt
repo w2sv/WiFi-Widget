@@ -129,7 +129,7 @@ internal class WidgetPresentationStateProvider @Inject constructor(
             remoteNetworkData = remoteSnapshot,
             accessPointNames = config.accessPointNames,
             onUnresolved = availability::batterySaverPlaceholderFor
-        ).map { (property, presentation) ->
+        ).map { [property, presentation] ->
             val index = nextRowIndex[property] ?: 0
             nextRowIndex[property] = index + 1
             // The shared resolver already distinguishes disabled services and preserves resolved values.

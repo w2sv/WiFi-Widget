@@ -81,7 +81,7 @@ internal fun AccessPointTileRow(
         ),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(entries, key = { it.key }) { (bssid, entry) ->
+        items(entries, key = { it.key }) { [bssid, entry] ->
             AccessPointTile(
                 name = entry.name,
                 bssid = bssid,

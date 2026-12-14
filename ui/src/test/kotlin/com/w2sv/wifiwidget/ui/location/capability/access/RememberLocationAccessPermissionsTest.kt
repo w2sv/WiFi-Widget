@@ -57,7 +57,6 @@ class RememberLocationAccessPermissionsTest {
         composeRule.setContent {
             availability = rememberLocationAccessAvailability(composeRule.activity, capability, flowState) {
                 events += it
-                null
             }
         }
 

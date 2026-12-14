@@ -177,7 +177,7 @@ private fun EditingFabButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val (containerColor, contentColor) = button.colors()
+    val [containerColor, contentColor] = button.colors()
 
     FloatingActionButton(
         onClick = onClick,

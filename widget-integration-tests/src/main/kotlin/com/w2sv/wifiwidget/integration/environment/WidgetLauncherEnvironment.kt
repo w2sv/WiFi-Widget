@@ -90,7 +90,7 @@ class WidgetLauncherEnvironment(
 
     fun awaitBroadcastIdle() {
         val descriptor = instrumentation.uiAutomation.executeShellCommand("am wait-for-broadcast-idle")
-        ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { it.readBytes() }
+        ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { val _ = it.readBytes() }
     }
 
     fun await(

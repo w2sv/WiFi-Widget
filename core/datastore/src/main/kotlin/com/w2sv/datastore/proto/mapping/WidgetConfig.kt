@@ -13,7 +13,7 @@ import com.w2sv.domain.wifiproperty.AccessPointNames
 internal fun WidgetConfig.toProto(): WidgetConfigProto =
     WidgetConfigProto.newBuilder()
         .also { builder ->
-            propertyConfig.forEach { (property, config) ->
+            propertyConfig.forEach { [property, config] ->
                 builder.putProperties(
                     property.protoId,
                     config.toProto()
@@ -23,9 +23,9 @@ internal fun WidgetConfig.toProto(): WidgetConfigProto =
             builder.appearance = appearance.toProto()
             builder.refreshing = refreshing.toProto()
             builder.putAllAccessPointNames(
-                accessPointNames.entries.entries.associate { (bssid, entry) -> bssid.value to entry.toProto() }
+                accessPointNames.entries.entries.associate { [bssid, entry] -> bssid.value to entry.toProto() }
             )
-            utilities.forEach { (element, enabled) ->
+            utilities.forEach { [element, enabled] ->
                 builder.putUtilities(element.protoId, enabled)
             }
         }
@@ -33,17 +33,17 @@ internal fun WidgetConfig.toProto(): WidgetConfigProto =
 
 internal fun WidgetConfigProto.toExternal(): WidgetConfig =
     WidgetConfig(
-        propertyConfig = propertiesMap.entries.associate { (id, protoConfig) ->
+        propertyConfig = propertiesMap.entries.associate { [id, protoConfig] ->
             WifiPropertyProtoRegistry(id) to protoConfig.toExternal()
         },
         propertyOrder = orderList.map(WifiPropertyProtoRegistry::invoke),
         appearance = appearance.toExternal(),
         refreshing = refreshing.toExternal(),
-        utilities = utilitiesMap.mapNotNull { (id, enabled) ->
+        utilities = utilitiesMap.mapNotNull { [id, enabled] ->
             WidgetUtility.entries.find { it.protoId == id }?.let { it to enabled }
         }.toMap(),
         accessPointNames = AccessPointNames.from(
-            accessPointNamesMap.entries.associate { (address, entry) ->
+            accessPointNamesMap.entries.associate { [address, entry] ->
                 Bssid(address) to entry.toExternal()
             }
         )

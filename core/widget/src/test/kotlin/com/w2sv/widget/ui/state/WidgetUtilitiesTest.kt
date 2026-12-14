@@ -25,7 +25,7 @@ class WidgetUtilitiesTest {
             setOf(WidgetUtility.RefreshButton, WidgetUtility.GoToWifiSettingsButton) to WidgetButtonAction.entries
         )
 
-        cases.forEach { (enabled, expectedActions) ->
+        cases.forEach { [enabled, expectedActions] ->
             val config = WidgetConfig.default.copy(utilities = WidgetUtility.entries.associateWith { it in enabled })
             val utilities = WidgetUtilities(config)
 

@@ -20,12 +20,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.w2sv.composed.animation.ShakeController
 import com.w2sv.composed.animation.shakenBy
+import com.w2sv.composed.layout.TLayout
 import com.w2sv.composed.ui.thenIfNotNull
 import com.w2sv.core.resources.R
 import com.w2sv.kotlinutils.makeIf
 import com.w2sv.wifiwidget.ui.designsystem.InfoIcon
 import com.w2sv.wifiwidget.ui.designsystem.SupportingText
-import com.w2sv.wifiwidget.ui.designsystem.TLayout
 import com.w2sv.wifiwidget.ui.util.orAlphaDecreasedIf
 import kotlinx.coroutines.launch
 

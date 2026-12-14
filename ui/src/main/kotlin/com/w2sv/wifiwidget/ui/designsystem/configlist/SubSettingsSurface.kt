@@ -24,8 +24,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import com.w2sv.composed.foundation.layout.deferredPadding
 import com.w2sv.wifiwidget.ui.designsystem.SegmentedListItemTokens
-import com.w2sv.wifiwidget.ui.util.deferredPadding
 
 private val DefaultContentPadding = PaddingValues(
     start = ConfigListTokens.startPaddingIfNoToggleButton,

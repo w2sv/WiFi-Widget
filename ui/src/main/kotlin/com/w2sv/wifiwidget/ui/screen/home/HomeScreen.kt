@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.w2sv.composed.ui.platform.isLandscapeModeActive
 import com.w2sv.composed.ui.thenIf
+import com.w2sv.composed.ui.unit.dpIfOrZero
 import com.w2sv.core.resources.R
 import com.w2sv.wifiwidget.ui.designsystem.AppSnackbarHost
 import com.w2sv.wifiwidget.ui.designsystem.IconHeadline
@@ -142,7 +143,7 @@ private fun LandscapeHomeContent(
             modifier = Modifier
                 .weight(3f)
                 .fillMaxHeight()
-                .padding(bottom = if (hasProperties) 0.dp else HomeScreenTokens.scrollContentBottomPadding),
+                .padding(bottom = dpIfOrZero(!hasProperties) { HomeScreenTokens.scrollContentBottomPadding }),
             contentAlignment = Alignment.CenterStart
         ) {
             WifiInformationSection(

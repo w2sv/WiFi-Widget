@@ -11,16 +11,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.w2sv.common.android.backgroundLocationRequiresSettings
 import com.w2sv.core.resources.R
-import com.w2sv.wifiwidget.ui.location.capability.access.LocationAccessCapability
 import com.w2sv.wifiwidget.ui.screen.locationaccess.LocationAccessScreenTokens
-import com.w2sv.wifiwidget.ui.screen.locationaccess.flow.LocationAccessEffect
 import com.w2sv.wifiwidget.ui.screen.locationaccess.flow.LocationAccessEvent
-import com.w2sv.wifiwidget.ui.screen.locationaccess.launchLocationAccessEffect
 
 // Lint misses the annotated common-module getter
 @SuppressLint("NewApi")
 @Composable
-internal fun BackgroundLocationDisclosure(capability: LocationAccessCapability, onEvent: (LocationAccessEvent) -> LocationAccessEffect?) {
+internal fun BackgroundLocationDisclosure(onEvent: (LocationAccessEvent) -> Unit) {
     val context = LocalContext.current
 
     val backgroundOptionLabel = if (backgroundLocationRequiresSettings) {
@@ -31,10 +28,7 @@ internal fun BackgroundLocationDisclosure(capability: LocationAccessCapability, 
 
     BackgroundLocationDisclosure(
         backgroundOptionLabel = backgroundOptionLabel,
-        onContinue = {
-            val effect = onEvent(RequestBackground)
-            capability.launchLocationAccessEffect(effect)
-        },
+        onContinue = { onEvent(RequestBackground) },
         onDismiss = { onEvent(DismissBackgroundDisclosure) }
     )
 }

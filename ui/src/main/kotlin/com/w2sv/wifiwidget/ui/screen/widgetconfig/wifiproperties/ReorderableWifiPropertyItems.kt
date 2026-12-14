@@ -7,7 +7,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.unit.dp
+import com.w2sv.composed.ui.unit.dpIfOrZero
 import com.w2sv.domain.networking.AccessPointConnection
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.wifiwidget.ui.screen.widgetconfig.UpdateWidgetConfig
@@ -33,7 +33,9 @@ internal fun LazyListScope.reorderableWifiPropertyItems(
         ReorderableItem(
             state = reorderableState,
             key = property.protoId,
-            modifier = Modifier.padding(bottom = if (index == properties.lastIndex) WidgetConfigListDimens.sectionSpacing else 0.dp),
+            modifier = Modifier.padding(
+                bottom = dpIfOrZero(index == properties.lastIndex) { WidgetConfigListDimens.sectionSpacing }
+            ),
             // Only reorder offsets animate so subsequent rows follow changing settings heights immediately.
             animateItemModifier = if (animateReorderPlacement) Modifier.animateItem() else Modifier.animateItem(placementSpec = null)
         ) { isDragging ->

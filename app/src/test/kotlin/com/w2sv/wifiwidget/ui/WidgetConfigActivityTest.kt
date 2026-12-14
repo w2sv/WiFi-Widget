@@ -56,7 +56,7 @@ class WidgetConfigActivityTest {
             val initialOpacity = viewModel.reversibleConfig.value.appearance.backgroundOpacity
             val editedOpacity = if (initialOpacity == 0.5f) 0.6f else 0.5f
             composeRule.onNodeWithContentDescription(context.getString(R.string.background_opacity))
-                .performSemanticsAction(SemanticsActions.SetProgress) { it(editedOpacity) }
+                .performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(editedOpacity) }
             composeRule.waitUntil { viewModel.reversibleConfig.isDirty.value }
 
             scenario.recreate()

@@ -43,7 +43,7 @@ class LocationAccessConfigurationStateTest {
 
         ActivityScenario.launch<WidgetConfigActivity>(configIntent).use { configuration ->
             composeRule.onNodeWithContentDescription(backgroundOpacityLabel)
-                .performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+                .performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(0.5f) }
             composeRule.onNodeWithText(context.getString(R.string.apply)).assertIsDisplayed()
             composeRule.onNodeWithTag("widget_config_list").performScrollToNode(hasText(context.getString(R.string.ssid)))
             composeRule.onNodeWithContentDescription(

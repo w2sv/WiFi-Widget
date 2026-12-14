@@ -238,7 +238,9 @@ tasks.configureEach {
 //
 // mustRunAfter only establishes ordering when both tasks are scheduled;
 // standalone device generation tasks remain independent.
-screenshotTargets.zipWithNext().forEach { (previous, next) ->
+screenshotTargets.zipWithNext().forEach { targetPair ->
+    val previous = targetPair.first
+    val next = targetPair.second
     val previousGeneration = generateScreenshotTasks.getValue(previous.deviceTaskName)
     val previousWidgetGeneration = generateWidgetScreenshotTasks.getValue(previous.deviceTaskName)
     val previousInAppGeneration = generateInAppScreenshotTasks.getValue(previous.deviceTaskName)

@@ -24,6 +24,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.w2sv.composed.ui.platform.isLandscapeModeActive
+import com.w2sv.composed.ui.unit.dpIfOrZero
 import com.w2sv.core.resources.R
 import com.w2sv.domain.networking.AccessPointConnection
 import com.w2sv.domain.widget.WidgetConfig
@@ -98,7 +99,7 @@ internal fun WidgetConfigScreen(
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
                     .padding(
                         top = 8.dp, // Snackbar padding
-                        end = if (isLandscapeModeActive) 38.dp else 0.dp
+                        end = dpIfOrZero(isLandscapeModeActive) { 38.dp }
                     )
             )
         },

@@ -6,7 +6,7 @@ import com.w2sv.domain.wifiproperty.WifiProperty
 fun widgetConfig(vararg enabled: WifiProperty): WidgetConfig =
     WidgetConfig.default.run {
         copy(
-            propertyConfig = propertyConfig.mapValues { (property, config) ->
+            propertyConfig = propertyConfig.mapValues { [property, config] ->
                 config.copy(isEnabled = property in enabled)
             },
             refreshing = refreshing.copy(refreshPeriodically = false),

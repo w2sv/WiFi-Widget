@@ -67,8 +67,8 @@ class AppearanceConfigControlsTest : WidgetConfigControlsFixture() {
         assertSliderValue(opacity, "100%")
         assertSliderValue(fontSize, string(FontSize.Medium.labelRes))
 
-        opacity.performSemanticsAction(SemanticsActions.SetProgress) { it(0.6f) }
-        fontSize.performSemanticsAction(SemanticsActions.SetProgress) { it(FontSize.VeryLarge.ordinal.toFloat()) }
+        opacity.performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(0.6f) }
+        fontSize.performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(FontSize.VeryLarge.ordinal.toFloat()) }
 
         assertSliderValue(opacity, "60%")
         assertSliderValue(fontSize, string(FontSize.VeryLarge.labelRes))

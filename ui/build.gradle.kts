@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.w2sv.colorpicker)
     implementation(libs.w2sv.composed.animation)
     implementation(libs.w2sv.composed.core)
+    implementation(libs.w2sv.composed.layout)
     implementation(libs.w2sv.composed.material3)
     implementation(libs.w2sv.composed.navigation3)
     implementation(libs.w2sv.augmentedPermissions)
@@ -64,7 +65,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.compose)
     implementation(libs.androidx.hilt.navigation.compose)
-    implementation(libs.androidx.constraintlayout.compose)
 
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.reorderable)

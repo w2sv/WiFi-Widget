@@ -6,6 +6,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,14 +36,13 @@ import com.w2sv.androidutils.content.packagePlayStoreUrl
 import com.w2sv.androidutils.content.startActivity
 import com.w2sv.androidutils.os.dynamicColorsSupported
 import com.w2sv.androidutils.widget.showToast
+import com.w2sv.composed.layout.Margins
+import com.w2sv.composed.layout.TLayout
 import com.w2sv.core.resources.R
 import com.w2sv.wifiwidget.ui.AppUrl
-import com.w2sv.wifiwidget.ui.designsystem.Margins
-import com.w2sv.wifiwidget.ui.designsystem.TLayout
 import com.w2sv.wifiwidget.ui.designsystem.ThemeSelectionRow
 import com.w2sv.wifiwidget.ui.designsystem.theme.ThemeController
 import com.w2sv.wifiwidget.ui.designsystem.theme.explanation
-import com.w2sv.wifiwidget.ui.util.BoxScopeComposable
 import com.w2sv.wifiwidget.ui.util.VerticalAnimatedVisibility
 import com.w2sv.wifiwidget.ui.util.useDarkTheme
 
@@ -249,7 +249,7 @@ private fun DrawerRow(
     @StringRes labelRes: Int,
     modifier: Modifier = Modifier,
     @StringRes explanationRes: Int? = null,
-    trailing: BoxScopeComposable? = null
+    trailing: (@Composable BoxScope.() -> Unit)? = null
 ) {
     TLayout(modifier = modifier) {
         leading {

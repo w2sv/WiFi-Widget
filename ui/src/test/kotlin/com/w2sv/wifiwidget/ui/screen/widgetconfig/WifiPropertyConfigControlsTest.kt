@@ -55,7 +55,7 @@ class WifiPropertyConfigControlsTest : WidgetConfigControlsFixture() {
             Triple(v6, false, true),
             Triple(v4, true, false),
             Triple(both, true, true)
-        ).forEachIndexed { index, (selection, ipv4Enabled, ipv6Enabled) ->
+        ).forEachIndexed { index, [selection, ipv4Enabled, ipv6Enabled] ->
             composeRule.onNodeWithText(selection).performClick()
             assertCheckedVersion(selection, v4, v6, both)
             composeRule.runOnIdle {
