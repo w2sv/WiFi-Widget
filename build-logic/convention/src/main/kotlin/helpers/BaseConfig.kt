@@ -18,7 +18,7 @@ internal fun Project.applyBaseConfig(namespace: Namespace = Namespace.Auto) {
         namespace = namespace.get(path),
         isFDroidRelease = providers.environmentVariable("F_DROID_RELEASE").isPresent
     )
-    enableTestParallelization()
+    configureTestTasks()
 }
 
 private fun ExtensionContainer.configureKotlinAndroidProject() {
@@ -62,11 +62,22 @@ private fun ExtensionContainer.configureCommon(namespace: String, isFDroidReleas
     }
 }
 
-/**
- * https://docs.gradle.org/current/userguide/performance.html#a_run_tests_in_parallel
- */
-private fun Project.enableTestParallelization() {
+private fun Project.configureTestTasks() {
     tasks.withType(Test::class.java).configureEach {
+        // Enable parallelization
+        // https://docs.gradle.org/current/userguide/performance.html#a_run_tests_in_parallel
         maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+
+        val javaVersion = javaLauncher.get().metadata.languageVersion.asInt()
+
+        // Suppress restricted native library loading warnings from Robolectric and Conscrypt.
+        if (javaVersion >= 24) {
+            jvmArgs("--enable-native-access=ALL-UNNAMED")
+        }
+
+        // Suppress deprecated Unsafe memory-access warnings from Byte Buddy.
+        if (javaVersion >= 23) {
+            jvmArgs("--sun-misc-unsafe-memory-access=allow")
+        }
     }
 }
