@@ -52,4 +52,18 @@
     <string name="copied_to_clipboard"><![CDATA[<b>%1$s</b> on kopeeritud lõikelauale]]></string>
     <string name="connected_no_internet">Ühendatud WiFi-ga, aga internetiühendus puudub</string>
     <string name="open_release_overview_cd">Ava rakenduse versiooniuuenduste ülevaatlik teave.</string>
+    <string name="learn_more">Loe lisaks</string>
+    <string name="current_color_cd">Praegune värv: %s.</string>
+    <string name="you_re_not_signed_into_the_play_store">Sa pole Play Store\'i sisselogitud</string>
+    <string name="version">Versioon: %s</string>
+    <string name="go_to_wifi_settings_cd">Ava oma seadme WiFi seadistused.</string>
+    <string name="copy_value_to_clipboard_cd">Kopeeri väärtus lõikelauale</string>
+    <string name="request_location_access_cd">Küsi õigust asukoha tuvastamiseks</string>
+    <string name="open_location_settings_cd">Ava asukohaseadistused</string>
+    <string name="wifi_status">WiFi olek</string>
+    <string name="updated_widget_configuration">Uuenda vidina seadistusi.</string>
+    <string name="help_translate">Aita tõlkida</string>
+    <string name="help_translate_explanation">Weblate\'is saad parandada olemasolevat tõlget või lisada tõlkeid uutesse keeltesse</string>
+    <string name="copied">Kopeeritud</string>
+    <string name="to_clipboard">lõikelauale</string>
 </resources>
