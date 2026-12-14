@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WiFi Widget</string>
     <string name="pin">Pin Widget</string>
     <string name="pinned_widget">Pinned Widget.</string>
     <string name="open_navigation_drawer">Open navigation drawer</string>
@@ -42,8 +41,9 @@
     <string name="wifi_status">WiFi Status</string>
     <string name="live_wifi_connection_details">Live Wi-Fi connection details</string>
     <string name="updated_widget_configuration">Updated widget configuration.</string>
-    <string name="ip">IP</string>
     <string name="report_a_bug_request_a_feature">Report a bug / request a feature</string>
+    <string name="help_translate">Help translate</string>
+    <string name="help_translate_explanation">Improve existing translations or add new languages on Weblate</string>
     <string name="copied">"Copied"</string>
     <string name="to_clipboard">to clipboard</string>
     <string name="displayed_versions">Displayed versions</string>
@@ -78,8 +78,6 @@
     <string name="color_scheme">Color scheme</string>
     <string name="configure">Configure</string>
     <string name="wifi_property_reordering_information">Drag and drop properties to change the order in which they appear on the widget</string>
-    <string name="ssid">SSID</string>
-    <string name="bssid">BSSID</string>
     <string name="access_point">Access point</string>
     <string name="access_point_names">Access point names</string>
     <string name="manage_access_point_names_short">Manage</string>
@@ -106,8 +104,6 @@
     <string name="channel">Channel</string>
     <string name="link_speed">Link Speed</string>
     <string name="gateway">Gateway</string>
-    <string name="dns">DNS</string>
-    <string name="dhcp">DHCP</string>
     <string name="show_prefix_length">Show prefix length</string>
     <string name="show_ipv4_subnet_mask">Show IPv4 subnet mask</string>
     <string name="ssid_description"><b>Service Set Identifier</b>. Your networks name.</string>
@@ -126,13 +122,9 @@
     <string name="loopback">Loopback</string>
     <string name="site_local_ip">Site Local IP</string>
     <string name="site_local_short">SiteLocal</string>
-    <string name="ula">ULA</string>
-    <string name="gua">GUA</string>
     <string name="public_ip">Public IP</string>
     <string name="public_">Public</string>
     <string name="multicast_ip">Multicast IP</string>
-    <string name="ipv4">IPv4</string>
-    <string name="ipv6">IPv6</string>
     <string name="refresh_button">Refresh button</string>
     <string name="open_wifi_settings_button">WiFi settings button</string>
     <string name="refresh_periodically">Refresh periodically</string>
@@ -147,13 +139,11 @@
     <string name="site_local_description">Site-local addresses were part of both IPv4 and IPv6 address spaces, designated for communication within specific sites or organizations. In IPv4, these addresses fell within the private address ranges defined by RFC 1918 (10.0.0.0 to 10.255.255.255, 172.16.0.0 to 172.31.255.255, and 192.168.0.0 to 192.168.255.255), while in IPv6, site-local addresses were initially designated with the fec0::/10 prefix. However, due to issues with site-local addresses, IPv6 transitioned to using Unique Local Addresses (ULAs) as their successor. In both IPv4 and IPv6, site-local (or equivalent) addresses were reserved for local communication within designated networks and were not intended for global Internet routing.</string>
     <string name="unique_local_ip">Unique Local IP</string>
     <string name="global_unicast_ip">Global Unicast IP</string>
-    <string name="mc">MC</string>
     <string name="widget_color_background">Background</string>
     <string name="widget_color_labels">Labels</string>
     <string name="widget_color_values">Values</string>
     <string name="custom">Custom</string>
     <string name="loopback_ip">Loopback IP</string>
-    <string name="rssi">RSSI</string>
     <string name="standard">Standard</string>
     <string name="standard_description">The IEEE 802.11 WiFi standard defines protocols for wireless communication networks. It specifies how devices like computers and routers communicate over the airwaves, including aspects like frequency bands, data rates, and security protocols. </string>
     <string name="very_small">Very Small</string>
@@ -178,7 +168,6 @@
     <string name="location_description">The geographic position associated with your public IP. Retrieved from ip-api.com.</string>
     <string name="ip_coordinates">IP Coordinates</string>
     <string name="ip_coordinates_description">The geographic coordinates associated with your public IP address. Retrieved from ip-api.com.</string>
-    <string name="as_number">ASN</string>
     <string name="as_number_description">The unique numerical identifier assigned to an <b>Autonomous System</b>, which is a large network or group of networks under a single organization that manages its own routing policies on the internet. ASNs allow these systems to exchange routing information with other networks, enabling efficient and independent management of internet traffic. They are essential for large entities like ISPs, data centers, and multinational companies, as they enable reliable communication and data flow between distinct networks across the internet. Retrieved from ip-api.com.</string>
     <string name="isp">ISP</string>
     <string name="isp_description">Your <b>Internet Service Provider</b>. Retrieved from ip-api.com.</string>

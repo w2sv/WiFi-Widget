@@ -43,6 +43,8 @@ private fun ExtensionContainer.configureCommon(namespace: String, isFDroidReleas
         lint.apply {
             warningsAsErrors = true
             abortOnError = true
+            // Allow incomplete community translations; Android falls back to default string resources.
+            disable += "MissingTranslation"
         }
         testOptions.apply {
             unitTests {

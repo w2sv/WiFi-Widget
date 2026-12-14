@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WiFi Widget</string>
     <string name="pin">Pripnúť</string>
     <string name="pinned_widget">Pripnutý widget.</string>
     <string name="open_navigation_drawer">Otvoriť navigačný panel</string>
@@ -42,7 +41,6 @@
     <string name="wifi_status">Stav WiFi</string>
     <string name="live_wifi_connection_details">Podrobnosti o aktívnom pripojení Wi‑Fi</string>
     <string name="updated_widget_configuration">Aktualizovaná konfigurácia widgetu.</string>
-    <string name="ip">IP</string>
     <string name="report_a_bug_request_a_feature">Nahlásiť chybu / požiadať o funkciu</string>
     <string name="copied">Skopírované</string>
     <string name="to_clipboard">do schránky</string>
@@ -78,8 +76,6 @@
     <string name="color_scheme">Farebná schéma</string>
     <string name="configure">Nastaviť</string>
     <string name="wifi_property_reordering_information">Presúvaním vlastností upravte poradie ich zobrazovania na widgete</string>
-    <string name="ssid">SSID</string>
-    <string name="bssid">BSSID</string>
     <string name="access_point">Prístupový bod</string>
     <string name="access_point_names">Názvy prístupových bodov</string>
     <string name="manage_access_point_names_short">Spravovať</string>
@@ -106,8 +102,6 @@
     <string name="channel">Kanál</string>
     <string name="link_speed">Rýchlosť pripojenia</string>
     <string name="gateway">Brána</string>
-    <string name="dns">DNS</string>
-    <string name="dhcp">DHCP</string>
     <string name="show_prefix_length">Zobraziť dĺžku prefixu</string>
     <string name="show_ipv4_subnet_mask">Zobraziť masku podsiete IPv4</string>
     <string name="ssid_description"><b>Identifikátor servisnej sady (SSID)</b>. Názov vašej siete.</string>
@@ -126,13 +120,9 @@
     <string name="loopback">Loopback</string>
     <string name="site_local_ip">Lokálna IP siete</string>
     <string name="site_local_short">Lokálna sieť</string>
-    <string name="ula">ULA</string>
-    <string name="gua">GUA</string>
     <string name="public_ip">Verejná IP</string>
     <string name="public_">Verejná</string>
     <string name="multicast_ip">Multicastová IP</string>
-    <string name="ipv4">IPv4</string>
-    <string name="ipv6">IPv6</string>
     <string name="refresh_button">Tlačidlo Obnoviť</string>
     <string name="open_wifi_settings_button">Tlačidlo nastavenia Wi-Fi</string>
     <string name="refresh_periodically">Pravidelne obnovovať</string>
@@ -147,13 +137,11 @@
     <string name="site_local_description">Adresy pre Lokálnu IP siete (site-local) boli súčasťou adresných priestorov IPv4 aj IPv6 a boli určené na komunikáciu v rámci konkrétnych lokalít alebo organizácií. V protokole IPv4 patrili tieto adresy do rozsahov súkromných adries definovaných v RFC 1918 (10.0.0.0/8 až 10.255.255.255, 172.16.0.0/12 až 172.31.255.255 a 192.168.0.0/16 až 192.168.255.255), zatiaľ čo v protokole IPv6 boli lokálne IP adresy siete pôvodne označené predponou (prefix) fec0::/10. V dôsledku problémov s adresami v rámci lokality však protokol IPv6 prešiel na používanie unikátnych lokálnych adries (ULA) ako ich nástupcov. V protokoloch IPv4 aj IPv6 boli adresy v rámci lokality (alebo ich ekvivalenty) vyhradené pre lokálnu komunikáciu v rámci určených sietí a neboli určené na globálne smerovanie v internete.</string>
     <string name="unique_local_ip">Unikátna lokálna IP (ULA)</string>
     <string name="global_unicast_ip">Globálna unicastová IP (GUA)</string>
-    <string name="mc">MC</string>
     <string name="widget_color_background">Pozadie</string>
     <string name="widget_color_labels">Popisy</string>
     <string name="widget_color_values">Hodnoty</string>
     <string name="custom">Vlastný</string>
     <string name="loopback_ip">Loopback IP</string>
-    <string name="rssi">RSSI</string>
     <string name="standard">Štandard</string>
     <string name="standard_description">Štandard WiFi IEEE 802.11 definuje protokoly pre bezdrôtové komunikačné siete. Špecifikuje, ako zariadenia, ako sú počítače a smerovače, komunikujú prostredníctvom rádiových vĺn, vrátane aspektov, ako sú frekvenčné pásma, prenosové rýchlosti a bezpečnostné protokoly.</string>
     <string name="very_small">Veľmi malý</string>
@@ -173,7 +161,6 @@
     <string name="location_description">Geografická poloha spojená s vašou verejnou IP adresou. Získané z ip-api.com.</string>
     <string name="ip_coordinates">Súradnice IP</string>
     <string name="ip_coordinates_description">Zemepisné súradnice spojené s vašou verejnou IP adresou. Získané zo služby ip-api.com.</string>
-    <string name="as_number">ASN</string>
     <string name="as_number_description">Jedinečný číselný identifikátor pridelený <b>autonómnemu systému (AS)</b>, čo je rozsiahla sieť alebo skupina sietí pod jednou organizáciou, ktorá spravuje svoje vlastné smerovacie politiky na internete. Čísla AS (ASN) umožňujú týmto systémom vymieňať si smerovacie informácie s inými sieťami, čím zabezpečujú efektívne a nezávislé riadenie internetovej prevádzky. Sú nevyhnutné pre veľké subjekty, ako sú poskytovatelia internetových služieb (ISP), dátové centrá a nadnárodné spoločnosti, pretože umožňujú spoľahlivú komunikáciu a tok dát medzi rôznymi sieťami cez internet. Zdroj: ip-api.com.</string>
     <string name="isp">ISP</string>
     <string name="isp_description">Váš <b>poskytovateľ internetových služieb (ISP)</b>. Zdroj: ip-api.com.</string>

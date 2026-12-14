@@ -1,1 +1,2 @@
 - Give Wi-Fi access points custom names to easily distinguish between them, even when they share the same network name (SSID). Configure names in the BSSID settings.
+- Use Help translate under Support the app to improve translations or add new languages on Weblate.

@@ -47,8 +47,13 @@ import com.w2sv.wifiwidget.ui.util.VerticalAnimatedVisibility
 import com.w2sv.wifiwidget.ui.util.useDarkTheme
 
 private object NavDrawerTokens {
-    val actionPadding = PaddingValues(top = 12.dp)
+    val actionPadding = PaddingValues(top = 8.dp)
     val groupHeaderPadding = PaddingValues(top = 20.dp)
+}
+
+private object ContentType {
+    const val ACTION = "action"
+    const val HEADER = "header"
 }
 
 internal fun LazyListScope.navDrawerItems(
@@ -56,8 +61,8 @@ internal fun LazyListScope.navDrawerItems(
     themeController: ThemeController,
     onLocationAccessClick: () -> Unit
 ) {
-    drawerHeader(R.string.appearance)
-    item(key = R.string.theme, contentType = "action") {
+    header(R.string.appearance)
+    item(key = R.string.theme, contentType = ContentType.ACTION) {
         DrawerRow(
             iconRes = R.drawable.ic_nightlight_24,
             labelRes = R.string.theme,
@@ -71,7 +76,7 @@ internal fun LazyListScope.navDrawerItems(
             )
         }
     }
-    item(key = R.string.amoled_black, contentType = "action") {
+    item(key = R.string.amoled_black, contentType = ContentType.ACTION) {
         VerticalAnimatedVisibility(visible = useDarkTheme(themeController.settings.theme)) {
             DrawerSwitchRow(
                 iconRes = R.drawable.ic_contrast_24,
@@ -82,7 +87,7 @@ internal fun LazyListScope.navDrawerItems(
             )
         }
     }
-    item(key = R.string.dynamic_colors, contentType = "action") {
+    item(key = R.string.dynamic_colors, contentType = ContentType.ACTION) {
         VerticalAnimatedVisibility(visible = dynamicColorsSupported) {
             DrawerSwitchRow(
                 iconRes = R.drawable.ic_palette_24,
@@ -94,8 +99,8 @@ internal fun LazyListScope.navDrawerItems(
         }
     }
 
-    drawerHeader(R.string.settings)
-    item(key = R.string.location_access, contentType = "action") {
+    header(R.string.settings)
+    item(key = R.string.location_access, contentType = ContentType.ACTION) {
         DrawerActionRow(
             iconRes = R.drawable.ic_location_on_24,
             labelRes = R.string.location_access,
@@ -103,8 +108,8 @@ internal fun LazyListScope.navDrawerItems(
         )
     }
 
-    drawerHeader(R.string.legal)
-    item(key = R.string.privacy_policy, contentType = "action") {
+    header(R.string.legal)
+    item(key = R.string.privacy_policy, contentType = ContentType.ACTION) {
         DrawerActionRow(
             iconRes = R.drawable.ic_policy_24,
             labelRes = R.string.privacy_policy,
@@ -112,7 +117,7 @@ internal fun LazyListScope.navDrawerItems(
             modifier = Modifier.padding(bottom = 8.dp)
         )
     }
-    item(key = R.string.license, contentType = "action") {
+    item(key = R.string.license, contentType = ContentType.ACTION) {
         DrawerActionRow(
             iconRes = R.drawable.ic_copyright_24,
             labelRes = R.string.license,
@@ -120,8 +125,8 @@ internal fun LazyListScope.navDrawerItems(
         )
     }
 
-    drawerHeader(R.string.support_the_app)
-    item(key = R.string.rate, contentType = "action") {
+    header(R.string.support_the_app)
+    item(key = R.string.rate, contentType = ContentType.ACTION) {
         DrawerActionRow(
             iconRes = R.drawable.ic_star_rate_24,
             labelRes = R.string.rate,
@@ -129,7 +134,7 @@ internal fun LazyListScope.navDrawerItems(
             onClick = context::rateApp
         )
     }
-    item(key = R.string.share, contentType = "action") {
+    item(key = R.string.share, contentType = ContentType.ACTION) {
         DrawerActionRow(
             iconRes = R.drawable.ic_share_24,
             labelRes = R.string.share,
@@ -137,7 +142,7 @@ internal fun LazyListScope.navDrawerItems(
             onClick = context::shareApp
         )
     }
-    item(key = R.string.report_a_bug_request_a_feature, contentType = "action") {
+    item(key = R.string.report_a_bug_request_a_feature, contentType = ContentType.ACTION) {
         DrawerActionRow(
             iconRes = R.drawable.ic_bug_report_24,
             labelRes = R.string.report_a_bug_request_a_feature,
@@ -145,7 +150,15 @@ internal fun LazyListScope.navDrawerItems(
             onClick = { context.openUrl(AppUrl.CREATE_ISSUE) }
         )
     }
-    item(key = R.string.support_development, contentType = "action") {
+    item(key = R.string.help_translate, contentType = ContentType.ACTION) {
+        DrawerActionRow(
+            iconRes = R.drawable.ic_translate_24,
+            labelRes = R.string.help_translate,
+            explanationRes = R.string.help_translate_explanation,
+            onClick = { context.openUrl(AppUrl.WEBLATE) }
+        )
+    }
+    item(key = R.string.support_development, contentType = ContentType.ACTION) {
         DrawerActionRow(
             iconRes = R.drawable.ic_donate_24,
             labelRes = R.string.support_development,
@@ -154,8 +167,8 @@ internal fun LazyListScope.navDrawerItems(
         )
     }
 
-    drawerHeader(R.string.more)
-    item(key = R.string.other_apps, contentType = "action") {
+    header(R.string.more)
+    item(key = R.string.other_apps, contentType = ContentType.ACTION) {
         DrawerActionRow(
             iconRes = R.drawable.ic_apps_24,
             labelRes = R.string.other_apps,
@@ -163,7 +176,7 @@ internal fun LazyListScope.navDrawerItems(
             onClick = { context.openUrl(AppUrl.GOOGLE_PLAY_DEVELOPER_PAGE) }
         )
     }
-    item(key = R.string.source, contentType = "action") {
+    item(key = R.string.source, contentType = ContentType.ACTION) {
         DrawerActionRow(
             iconRes = R.drawable.ic_github_24,
             labelRes = R.string.source,
@@ -173,8 +186,8 @@ internal fun LazyListScope.navDrawerItems(
     }
 }
 
-private fun LazyListScope.drawerHeader(@StringRes titleRes: Int) {
-    item(key = titleRes, contentType = "header") {
+private fun LazyListScope.header(@StringRes titleRes: Int) {
+    item(key = titleRes, contentType = ContentType.HEADER) {
         Text(
             text = stringResource(titleRes),
             modifier = Modifier
@@ -203,6 +216,7 @@ private fun DrawerActionRow(
             .padding(NavDrawerTokens.actionPadding)
             .clip(MaterialTheme.shapes.large)
             .clickable(onClick = onClick)
+            .minimumInteractiveComponentSize()
     )
 }
 

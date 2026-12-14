@@ -8,6 +8,7 @@ internal object AppUrl {
     const val CREATE_ISSUE = "$GITHUB_REPOSITORY/issues/new"
     const val RELEASE_OVERVIEW = "$GITHUB_REPOSITORY/releases"
     const val GOOGLE_PLAY_DEVELOPER_PAGE = "https://play.google.com/store/apps/dev?id=6884111703871536890"
+    const val WEBLATE = "https://hosted.weblate.org/projects/wifi-widget/"
     const val DONATE = "https://buymeacoffee.com/w2sv"
     const val PLAY_STORE_ENTRY = "https://play.google.com/store/apps/details?id=com.w2sv.wifiwidget"
 }

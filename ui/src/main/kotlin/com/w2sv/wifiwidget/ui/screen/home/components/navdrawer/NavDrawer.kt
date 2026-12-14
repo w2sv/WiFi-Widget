@@ -125,7 +125,7 @@ private fun NavDrawerSheet(
     }
 }
 
-@Preview(uiMode = UI_MODE_NIGHT_YES)
+@Preview(heightDp = 1100, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 private fun Prev() {
     WifiWidgetPreview {
