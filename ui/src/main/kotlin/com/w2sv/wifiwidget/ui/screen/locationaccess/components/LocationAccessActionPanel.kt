@@ -117,7 +117,7 @@ private fun LocationAccessStatusRow(
 ) {
     val onClick = onOpenLocationSettings.takeIf { status.opensLocationSettings }
     val description = status.description?.let { stringResource(it) }
-    val (imageVector, tint) = if (status.positive) {
+    val [imageVector, tint] = if (status.positive) {
         Icons.Default.Check to MaterialTheme.colorScheme.primary
     } else {
         Icons.Default.Info to MaterialTheme.colorScheme.tertiary

@@ -26,20 +26,20 @@ class WidgetRenderTimeTest {
     @Test fun `compact 12-hour time retains the period`() {
         Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "12")
 
-        val (full, compact) = FormattedRenderTime(context, date, timeZone)
+        (val normal, val compact) = FormattedRenderTime(context, date, timeZone)
 
         assertTrue(compact.contains("PM"))
-        assertTrue(full.startsWith(compact))
-        assertTrue(full.length > compact.length)
+        assertTrue(normal.startsWith(compact))
+        assertTrue(normal.length > compact.length)
     }
 
     @Test fun `compact 24-hour time follows the device preference`() {
         Settings.System.putString(context.contentResolver, Settings.System.TIME_12_24, "24")
 
-        val (full, compact) = FormattedRenderTime(context, date, timeZone)
+        (val normal, val compact) = FormattedRenderTime(context, date, timeZone)
 
         assertEquals("22:30", compact)
-        assertTrue(full.startsWith(compact))
+        assertTrue(normal.startsWith(compact))
     }
 
     @Test fun `weekday follows the context locale`() {
@@ -47,12 +47,12 @@ class WidgetRenderTimeTest {
         val configuration = Configuration(context.resources.configuration).apply { setLocale(Locale.GERMAN) }
         val localizedContext = context.createConfigurationContext(configuration)
 
-        val (full, compact) = FormattedRenderTime(localizedContext, date, timeZone)
+        (val normal, val compact) = FormattedRenderTime(localizedContext, date, timeZone)
 
         val expectedDay = SimpleDateFormat("EEE", Locale.GERMAN)
             .apply { timeZone = this@WidgetRenderTimeTest.timeZone }
             .format(date)
-        assertTrue(full.endsWith(expectedDay))
-        assertTrue(full.startsWith(compact))
+        assertTrue(normal.endsWith(expectedDay))
+        assertTrue(normal.startsWith(compact))
     }
 }

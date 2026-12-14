@@ -14,5 +14,5 @@ internal fun WifiPropertyConfig<*>.toProto(): WifiPropertyConfigProto =
 internal fun WifiPropertyConfigProto.toExternal(): WifiPropertyConfig<WifiPropertySetting> =
     WifiPropertyConfig(
         isEnabled = isEnabled,
-        settings = settingsMap.mapKeys { (id, _) -> WifiPropertySettingProtoRegistry(id) }
+        settings = settingsMap.mapKeys { [id, _] -> WifiPropertySettingProtoRegistry(id) }
     )

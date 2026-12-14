@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.w2sv.composed.foundation.layout.deferredPadding
 import com.w2sv.domain.wifiproperty.WifiProperty
-import com.w2sv.wifiwidget.ui.util.deferredPadding
 
 @Preview(name = "Property rows · light", widthDp = 360, heightDp = 1160)
 @Preview(name = "Property rows · dark", widthDp = 360, heightDp = 1160, uiMode = UI_MODE_NIGHT_YES)

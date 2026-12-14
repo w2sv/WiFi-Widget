@@ -17,7 +17,7 @@ class WidgetRenderColorsTest {
         val expectedSurfaceRgb = ColorUtils.blendARGB(base.background or -0x1000000, base.primary or -0x1000000, 0.12f)
         val expectedSubProperty = ColorUtils.blendARGB(base.secondary, base.background, 0.2f)
 
-        listOf(0f to 0, 0.5f to 128, 1f to 255).forEach { (opacity, alpha) ->
+        listOf(0f to 0, 0.5f to 128, 1f to 255).forEach { [opacity, alpha] ->
             val actual = base.toRenderColors(opacity)
             assertEquals(alpha, Color.alpha(actual.background))
             assertEquals(base.background and 0x00FFFFFF, actual.background and 0x00FFFFFF)

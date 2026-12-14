@@ -26,7 +26,7 @@ class WifiPropertyPresentationProvider(private val resolver: WifiPropertyResolve
     ): List<WifiPropertyPresentation> {
         val occurrences = mutableMapOf<WifiProperty, Int>()
         return withProperties(enabledProperties, enabledIpSettings, remoteNetworkData, accessPointNames, onUnresolved)
-            .map { (property, presentation) ->
+            .map { [property, presentation] ->
                 val index = occurrences.getOrDefault(property, 0)
                 occurrences[property] = index + 1
                 presentation.copy(stableKey = "${property.protoId}:$index")

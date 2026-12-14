@@ -9,8 +9,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
 // A distinct sandbox prevents other tests from initializing the property collection first.
+@RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], instrumentedPackages = ["com.w2sv.domain.wifiproperty"])
 class WifiPropertyInitializationTest {
     @Test

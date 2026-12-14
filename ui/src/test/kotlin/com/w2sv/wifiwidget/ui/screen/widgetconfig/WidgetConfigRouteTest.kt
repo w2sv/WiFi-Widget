@@ -186,8 +186,8 @@ class WidgetConfigRouteTest {
         composeRule.mainClock.autoAdvance = false
         try {
             composeRule.runOnIdle {
-                cancel()
-                cancel()
+                val _ = cancel()
+                val _ = cancel()
                 accessPointSheetBackDispatcher().onBackPressed()
             }
             composeRule.mainClock.advanceTimeByFrame()

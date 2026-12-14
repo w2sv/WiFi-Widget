@@ -118,7 +118,7 @@ internal fun AccessPointOverview(
                     )
                 }
             }
-            itemsIndexed(entries, key = { _, entry -> entry.key }) { index, (bssid, entry) ->
+            itemsIndexed(entries, key = { _, entry -> entry.key }) { index, [bssid, entry] ->
                 val isCurrent = bssid == currentBssid
                 val currentDescription = makeIf(isCurrent) { stringResource(R.string.current_access_point_cd) }
                 SegmentedListItem(

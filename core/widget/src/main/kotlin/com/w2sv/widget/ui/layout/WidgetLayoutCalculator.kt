@@ -3,6 +3,7 @@ package com.w2sv.widget.ui.layout
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.layout.Alignment
+import com.w2sv.composed.ui.unit.dpIfOrZero
 import com.w2sv.domain.widget.WifiPropertyValueAlignment
 import com.w2sv.widget.ui.state.FormattedRenderTime
 import com.w2sv.widget.ui.state.WidgetUtilities
@@ -17,15 +18,17 @@ internal fun calculateWidgetLayout(
     val actions = calculateActions(size, utilities.actions.size)
     val timestamp = calculateTimestamp(size, utilities.showRefreshTime, renderTime, actions)
     val overlayHeight = maxOf(
-        if (utilities.actions.isNotEmpty()) actions.buttonSize else 0.dp,
-        if (timestamp != null) WidgetDimens.Timestamp.height else 0.dp
+        dpIfOrZero(utilities.actions.isNotEmpty()) { actions.buttonSize },
+        dpIfOrZero(timestamp != null) { WidgetDimens.Timestamp.height }
     )
     return WidgetLayout(
         actions = actions,
         timestamp = timestamp,
         status = calculateStatus(size, actions, timestamp != null),
         properties = calculateProperties(size, valueAlignment),
-        bottomClearance = if (overlayHeight > 0.dp) overlayHeight + actions.edge + WidgetDimens.Actions.overlayGap else 0.dp
+        bottomClearance = dpIfOrZero(overlayHeight > 0.dp) {
+            overlayHeight + actions.edge + WidgetDimens.Actions.overlayGap
+        }
     )
 }
 
@@ -56,7 +59,7 @@ private fun calculateTimestamp(
     actions: ActionLayout
 ): TimestampLayout? {
     if (!enabled) return null
-    val endClearance = actions.totalWidth + if (actions.totalWidth > 0.dp) actions.spacing else 0.dp
+    val endClearance = actions.totalWidth + dpIfOrZero(actions.totalWidth > 0.dp) { actions.spacing }
     val availableWidth = size.width - actions.edge * 2 - endClearance
     val minimumHeight = size.height <= WidgetDimens.Breakpoints.minimumHeight
     val tokens = WidgetDimens.Timestamp
@@ -82,11 +85,11 @@ private fun calculateStatus(
         else -> StatusPresentation.Vertical
     }
     val minimumSize = minimumHeight && presentation == StatusPresentation.TextOnly
-    val endPadding = if (minimumHeight && !minimumSize && actions.totalWidth > 0.dp) actions.totalWidth + actions.edge else 0.dp
-    val startPadding = if (minimumHeight && !minimumSize && timestampEnabled) {
+    val endPadding = dpIfOrZero(minimumHeight && !minimumSize && actions.totalWidth > 0.dp) {
+        actions.totalWidth + actions.edge
+    }
+    val startPadding = dpIfOrZero(minimumHeight && !minimumSize && timestampEnabled) {
         minOf(actions.edge + WidgetDimens.Timestamp.minimumHeightWidth, (size.width - endPadding).coerceAtLeast(0.dp))
-    } else {
-        0.dp
     }
     return StatusLayout(
         presentation = presentation,
@@ -100,7 +103,7 @@ private fun calculateStatus(
         spacing = if (presentation == StatusPresentation.Vertical) tokens.verticalGap else tokens.horizontalGap,
         startPadding = startPadding,
         endPadding = endPadding,
-        bottomPadding = if (!minimumHeight && (actions.totalWidth > 0.dp || timestampEnabled)) tokens.overlayPadding else 0.dp,
+        bottomPadding = dpIfOrZero(!minimumHeight && (actions.totalWidth > 0.dp || timestampEnabled)) { tokens.overlayPadding },
         contentAlignment = if (minimumSize) Alignment.TopCenter else Alignment.Center
     )
 }

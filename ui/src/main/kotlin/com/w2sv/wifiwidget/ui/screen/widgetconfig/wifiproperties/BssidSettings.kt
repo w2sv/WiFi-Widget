@@ -32,13 +32,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import com.w2sv.composed.layout.Margins
+import com.w2sv.composed.layout.TLayout
 import com.w2sv.core.resources.R
 import com.w2sv.domain.networking.AccessPointConnection
 import com.w2sv.domain.widget.WidgetConfig
 import com.w2sv.domain.wifiproperty.AccessPointNames
 import com.w2sv.domain.wifiproperty.WifiProperty
-import com.w2sv.wifiwidget.ui.designsystem.Margins
-import com.w2sv.wifiwidget.ui.designsystem.TLayout
 import com.w2sv.wifiwidget.ui.designsystem.configlist.ConfigListTokens
 import com.w2sv.wifiwidget.ui.util.WifiWidgetPreview
 

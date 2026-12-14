@@ -78,6 +78,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.w2sv.androidutils.core)
+    implementation(libs.w2sv.composed.core)
     implementation(libs.w2sv.kotlinutils.core)
     implementation(libs.w2sv.kotlinutils.coroutines)
     implementation(libs.slimber)

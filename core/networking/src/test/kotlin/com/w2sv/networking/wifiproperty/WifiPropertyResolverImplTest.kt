@@ -86,7 +86,7 @@ class WifiPropertyResolverImplTest {
         runTest {
             val quoted = "Office \"East\""
             val unwrapped = "Office \"East"
-            for ((reported, expected) in listOf("\"$quoted\"" to quoted, unwrapped to unwrapped)) {
+            for ([reported, expected] in listOf("\"$quoted\"" to quoted, unwrapped to unwrapped)) {
                 every { connectionInfo.ssid } returns reported
 
                 val resolved = resolver()(
@@ -102,7 +102,7 @@ class WifiPropertyResolverImplTest {
     fun `BSSID resolution exports canonical usable addresses and retains raw fallback values`() =
         runTest {
             val resolver = resolver()
-            for ((reported, expected) in listOf(" AA-BB-CC-DD-EE-FF " to "aa:bb:cc:dd:ee:ff", "invalid" to "invalid")) {
+            for ([reported, expected] in listOf(" AA-BB-CC-DD-EE-FF " to "aa:bb:cc:dd:ee:ff", "invalid" to "invalid")) {
                 every { connectionInfo.bssid } returns reported
 
                 val resolved = resolver(listOf(WifiProperty.BSSID), { emptyList() }, RemoteNetworkData.empty)
@@ -117,7 +117,12 @@ class WifiPropertyResolverImplTest {
             val resolver = resolver()
             every { connectionInfo.bssid } returns REDACTED_BSSID
 
-            for ((enabled, expected) in listOf(true to WifiPropertyResolutionError.NoLocationAccessPermission, false to GpsDisabled)) {
+            for (
+            [enabled, expected] in listOf(
+                true to WifiPropertyResolutionError.NoLocationAccessPermission,
+                false to WifiPropertyResolutionError.GpsDisabled
+            )
+            ) {
                 locationEnabled = enabled
 
                 val resolved = resolver(listOf(WifiProperty.BSSID), { emptyList() }, RemoteNetworkData.empty)
@@ -140,7 +145,7 @@ class WifiPropertyResolverImplTest {
                         listOf(
                             WifiPropertyValue(
                                 com.w2sv.core.resources.R.string.gps_disabled.txt,
-                                resolutionError = GpsDisabled
+                                resolutionError = WifiPropertyResolutionError.GpsDisabled
                             )
                         )
                     )
@@ -293,7 +298,7 @@ class WifiPropertyResolverImplTest {
 
     private fun localProperties(vararg addresses: Pair<String, Int>, nat64: IpPrefix? = null) =
         mockk<LinkProperties> {
-            every { linkAddresses } returns addresses.map { (ipAddress, prefix) ->
+            every { linkAddresses } returns addresses.map { [ipAddress, prefix] ->
                 mockk<LinkAddress> {
                     every { address } returns InetAddress.getByName(ipAddress)
                     every { prefixLength } returns prefix

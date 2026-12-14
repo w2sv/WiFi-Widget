@@ -34,7 +34,7 @@ class IpAddressConversionKtTest {
             "8.8.8.8" to false, // Public
             "1.1.1.1" to false, // Public
             "203.0.113.1" to false // Public
-        ).forEach { (address, expected) ->
+        ).forEach { [address, expected] ->
             assertEquals(expected, testIPAddressFromLinkAddress(address, 24).isSiteLocal)
         }
     }
@@ -48,7 +48,7 @@ class IpAddressConversionKtTest {
             "192.168.1.1" to false, // Private
             "8.8.8.8" to false, // Public
             "1.1.1.1" to false // Public
-        ).forEach { (address, expected) ->
+        ).forEach { [address, expected] ->
             assertEquals(expected, testIPAddressFromLinkAddress(address, 24).isLinkLocal)
         }
     }
@@ -62,7 +62,7 @@ class IpAddressConversionKtTest {
             "2001:db8::1" to false, // Global Unicast
             "ff00::1" to false, // Multicast
             "fc00::1" to false // Unique-local
-        ).forEach { (address, expected) ->
+        ).forEach { [address, expected] ->
             assertEquals(expected, testIPv6Address(address).isAnyLocal)
         }
     }
@@ -76,7 +76,7 @@ class IpAddressConversionKtTest {
             "2001:db8::1" to false, // Global Unicast
             "fe80::1" to false, // Link-local
             "::1" to false // Loopback
-        ).forEach { (address, expected) ->
+        ).forEach { [address, expected] ->
             assertEquals(expected, testIPv6Address(address).isMulticast)
         }
     }
@@ -90,7 +90,7 @@ class IpAddressConversionKtTest {
             "fe80::1" to false, // Link-local
             "fc00::1" to false, // Unique-local
             "ff00::1" to false // Multicast
-        ).forEach { (address, expected) ->
+        ).forEach { [address, expected] ->
             assertEquals(expected, testIPAddressFromInetAddress(address).isLoopback)
         }
     }
@@ -110,7 +110,7 @@ class IpAddressConversionKtTest {
             26 to "255.255.255.192",
             30 to "255.255.255.252"
         )
-            .forEach { (prefixLength, expectedMask) ->
+            .forEach { [prefixLength, expectedMask] ->
                 assertEquals(expectedMask, testIPv4Address(prefixLength = prefixLength).subnetMask)
             }
     }
@@ -127,7 +127,7 @@ class IpAddressConversionKtTest {
             "::1" to false, // Loopback
             "2001::1" to false // Global Unicast
         )
-            .forEach { (address, expected) ->
+            .forEach { [address, expected] ->
                 assertEquals(expected, testIPv6Address(address).isUniqueLocal)
             }
     }
@@ -150,7 +150,7 @@ class IpAddressConversionKtTest {
             "::1" to false, // Loopback
             "::" to false // Any local
         )
-            .forEach { (hostAddress, expected) ->
+            .forEach { [hostAddress, expected] ->
                 assertEquals(expected, testIPv6Address(hostAddress).isGlobalUnicast)
             }
     }

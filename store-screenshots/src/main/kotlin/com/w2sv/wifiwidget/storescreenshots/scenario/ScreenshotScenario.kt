@@ -41,7 +41,7 @@ data class ScreenshotScenario(
                 .fold(selectedProperties) { config, property ->
                     config.withUpdatedPropertyConfig(property) { propertyConfig ->
                         propertyConfig.copy(
-                            settings = propertyConfig.settings.mapValues { (setting, enabled) ->
+                            settings = propertyConfig.settings.mapValues { [setting, enabled] ->
                                 when (setting) {
                                     IpSetting.ShowPrefixLength, IpSetting.ShowSubnetMask, IpSetting.V6Enabled -> false
                                     else -> enabled

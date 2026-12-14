@@ -8,7 +8,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.w2sv.composed.runtime.CollectFromFlow
-import com.w2sv.domain.location.LocationPermissionLevel
 import com.w2sv.domain.location.locationPermissionLevel
 import com.w2sv.wifiwidget.ui.location.LocationAccessAvailability
 import com.w2sv.wifiwidget.ui.location.capability.access.LocationAccessCapability
@@ -19,7 +18,7 @@ internal fun rememberLocationAccessAvailability(
     context: Context,
     capability: LocationAccessCapability,
     flowState: StateFlow<LocationAccessFlowState?>,
-    onEvent: (LocationAccessEvent) -> LocationAccessEffect?
+    onEvent: (LocationAccessEvent) -> Unit
 ): LocationAccessAvailability {
     val locationServicesEnabled by capability.locationServicesEnabledFlow.collectAsStateWithLifecycle(
         initialValue = capability.locationServicesEnabled
@@ -41,7 +40,7 @@ internal fun rememberLocationAccessAvailability(
 private fun reconcileSettingsReturn(
     context: Context,
     flowState: LocationAccessFlowState?,
-    onEvent: (LocationAccessEvent) -> LocationAccessEffect?
+    onEvent: (LocationAccessEvent) -> Unit
 ) {
     when (flowState) {
         is LocationAccessFlowState.ForegroundSettings -> if (flowState.hasLeftApp) {
@@ -67,7 +66,7 @@ internal fun ObserveLocationPermissionRequests(
     capability: LocationAccessCapability,
     availability: LocationAccessAvailability,
     flowState: LocationAccessFlowState?,
-    onEvent: (LocationAccessEvent) -> LocationAccessEffect?
+    onEvent: (LocationAccessEvent) -> Unit
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
 

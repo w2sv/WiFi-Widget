@@ -47,7 +47,7 @@ internal data class IpApiResponse(
             LocationParameter.Country to country,
             LocationParameter.Continent to continent
         )
-            .map { (parameter, field) -> field.takeIf { parameters.contains(parameter) } }
+            .map { [parameter, field] -> field.takeIf { parameters.contains(parameter) } }
             .filter { !it.isNullOrBlank() }
             .joinToString(", ")
             .ifBlank { null }

@@ -31,10 +31,13 @@ fun LocationAccessRoute(
 ) {
     val capability = LocalLocationAccessCapability.current
     val context = LocalContext.current
+    val onEvent: (LocationAccessEvent) -> Unit = { event ->
+        capability.launchLocationAccessEffect(viewModel.onEvent(event))
+    }
     val flowState by viewModel.flowState.collectAsStateWithLifecycle()
-    val availability = rememberLocationAccessAvailability(context, capability, viewModel.flowState, viewModel::onEvent)
+    val availability = rememberLocationAccessAvailability(context, capability, viewModel.flowState, onEvent)
 
-    ObserveLocationPermissionRequests(capability, availability, flowState, viewModel::onEvent)
+    ObserveLocationPermissionRequests(capability, availability, flowState, onEvent)
     ObserveOnboardingCompletion(shouldComplete = scenario == Onboarding && flowState is LocationAccessFlowState.Completing) {
         viewModel.completeOnboarding(availability.permissionLevel.hasPreciseAccess)
         onContinue()
@@ -44,14 +47,11 @@ fun LocationAccessRoute(
         capability,
         availability,
         flowState,
-        viewModel::onEvent,
+        onEvent,
         onBack
     )
     if (flowState is LocationAccessFlowState.BackgroundDisclosure) {
-        BackgroundLocationDisclosure(
-            capability,
-            viewModel::onEvent
-        )
+        BackgroundLocationDisclosure(onEvent)
     }
 }
 
@@ -71,7 +71,7 @@ private fun LocationAccessContent(
     capability: LocationAccessCapability,
     availability: LocationAccessAvailability,
     flowState: LocationAccessFlowState?,
-    onEvent: (LocationAccessEvent) -> LocationAccessEffect?,
+    onEvent: (LocationAccessEvent) -> Unit,
     onBack: () -> Unit
 ) {
     val isOnboarding = scenario == Onboarding
@@ -94,10 +94,9 @@ private fun LocationAccessContent(
         actions = LocationAccessScreenActions(
             onBack = onBack,
             onRequestForeground = {
-                val effect = onEvent(
+                onEvent(
                     LocationAccessEvent.RequestForeground(state.foregroundRequestOpensSettings, state.displayedPermissionLevel)
                 )
-                capability.launchLocationAccessEffect(effect)
             },
             onRequestBackground = { onEvent(LocationAccessEvent.ShowBackgroundDisclosure(state.displayedPermissionLevel)) },
             onOpenAppSettings = capability::openAppSettings,
@@ -113,7 +112,7 @@ private fun LocationAccessContent(
     )
 }
 
-internal fun LocationAccessCapability.launchLocationAccessEffect(effect: LocationAccessEffect?) {
+private fun LocationAccessCapability.launchLocationAccessEffect(effect: LocationAccessEffect?) {
     when (effect) {
         LocationAccessEffect.RequestForegroundPermission -> requestPermission()
         LocationAccessEffect.OpenForegroundSettings -> openAppSettings()

@@ -58,7 +58,7 @@ data class WidgetConfig(
     /** Stably groups visible properties by enablement without moving unsupported properties. */
     fun withDisabledPropertiesAtEnd(): WidgetConfig {
         if (areDisabledPropertiesAtEnd) return this
-        val (enabled, disabled) = supportedProperties.partition(::isEnabled)
+        val [enabled, disabled] = supportedProperties.partition(::isEnabled)
         return withSupportedPropertyOrder(enabled + disabled)
     }
 
