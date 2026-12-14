@@ -155,6 +155,8 @@ paparazzi = { id = "app.cash.paparazzi", version.ref = "paparazzi" }
 triplet-play = { id = "com.github.triplet.play", version.ref = "triplet-play" }
 versionCatalogUpdate = { id = "nl.littlerobots.version-catalog-update", version.ref = "versionCatalogUpdate" }
 # @keep
+wifiwidget-android-lint = { id = "wifiwidget.android-lint" }
+# @keep
 wifiwidget-android-sdk = { id = "wifiwidget.android-sdk" }
 # @keep
 wifiwidget-application = { id = "wifiwidget.application" }

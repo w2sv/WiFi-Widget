@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 internal fun Project.applyBaseConfig(namespace: Namespace = Namespace.Auto) {
     pluginManager.apply("wifiwidget.code-quality")
     pluginManager.apply("wifiwidget.android-sdk")
+    pluginManager.apply("wifiwidget.android-lint")
 
     extensions.configureKotlinAndroidProject()
     extensions.configureCommon(
@@ -39,10 +40,6 @@ private fun ExtensionContainer.configureCommon(namespace: String, isFDroidReleas
         compileOptions.apply {
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17
-        }
-        lint.apply {
-            warningsAsErrors = true
-            abortOnError = true
         }
         testOptions.apply {
             unitTests {

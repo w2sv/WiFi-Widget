@@ -21,6 +21,9 @@
   <a href="https://github.com/w2sv/WiFi-Widget/actions/workflows/workflow.yaml">
     <img alt="Check & Assemble Debug" src="https://github.com/w2sv/WiFi-Widget/actions/workflows/workflow.yaml/badge.svg">
   </a>
+  <a href="https://hosted.weblate.org/projects/wifi-widget/">
+    <img alt="Weblate translation status" src="https://hosted.weblate.org/widget/wifi-widget/svg-badge.svg">
+  </a>
 </p>
 
 ## Screenshots
@@ -149,6 +152,11 @@ When contributing code, please follow these guidelines:
 - Documentation: Update relevant documentation when introducing or changing functionality.
 
 Pull requests should clearly describe the changes and their motivation.
+
+## Translations
+
+Help improve existing translations or add a new language on [Weblate](https://hosted.weblate.org/projects/wifi-widget/).
+Thanks to Weblate for providing free translation hosting for this project!
 
 ## Support the project
 

@@ -38,6 +38,10 @@ tasks {
 
 gradlePlugin {
     plugins {
+        register("androidLint") {
+            id = "wifiwidget.android-lint"
+            implementationClass = "AndroidLintConventionPlugin"
+        }
         register("androidSdk") {
             id = "wifiwidget.android-sdk"
             implementationClass = "AndroidSdkConventionPlugin"
