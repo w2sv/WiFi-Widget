@@ -105,7 +105,7 @@
     <string name="show_prefix_length">Zobraziť dĺžku prefixu</string>
     <string name="show_ipv4_subnet_mask">Zobraziť masku podsiete IPv4</string>
     <string name="ssid_description"><b>Identifikátor servisnej sady (SSID)</b>. Názov vašej siete.</string>
-    <string name="bssid_description"><b>Identifikátor základnej sady služieb (BSSID)</b> 48-bitový identifikátor, ktorý spĺňa špecifikácie MAC-48 a identifikuje základnú sadu služieb vášho zariadenia (MAC adresa konkrétneho prístupového bodu).</string>
+    <string name="bssid_description"><b>Identifikátor základnej sady služieb (BSSID)</b>. 48-bitový identifikátor, zvyčajne vyjadrený ako MAC adresa, ktorý jednoznačne identifikuje základnú sadu služieb (BSS) v rámci siete Wi-Fi. Na rozdiel od SSID rozlišuje jednotlivé prístupové body alebo rádiové rozhrania, ktoré majú rovnaký názov siete.</string>
     <string name="frequency_description">Rádiové frekvenčné pásmo používané na prenos signálu WiFi v súlade s technickými normami IEEE 802.11. Pásma určené na komunikáciu cez WiFi podľa normy IEEE 802.11 sa nachádzajú na frekvenciách 900 MHz, 2,4 GHz, 3,6 GHz, 4,9 GHz, 5 GHz, 5,9 GHz, 6 GHz a 60 GHz. Tieto pásma sú rozdelené na niekoľko samostatných kanálov.</string>
     <string name="channel_description">Podfrekvencie, na ktoré sú rozdelené hlavné frekvenčné pásma a prostredníctvom ktorých prebieha WiFi komunikácia. Podľa normy IEEE 802.11 sú kanály v rámci pásma očíslované v 5 MHz krokoch (s výnimkou pásma 60 GHz, kde sú od seba vzdialené 2,16 GHz), pričom číslo zodpovedá strednej frekvencii kanála. Hoci sú kanály očíslované v 5 MHz krokoch, vysielače zvyčajne obsadzujú aspoň 20 MHz a normy umožňujú zlučovanie kanálov do širších kanálov s cieľom dosiahnuť vyššiu priepustnosť.</string>
     <string name="link_speed_description">Teoretická maximálna rýchlosť prenosu dát medzi vaším zariadením a routerom.</string>
@@ -128,7 +128,7 @@
     <string name="refresh_periodically">Pravidelne obnovovať</string>
     <string name="battery_saver_restricted">Obmedzené kvôli Šetriču batérie</string>
     <string name="refresh_time_display">Čas obnovenia</string>
-    <string name="loopback_description">Loopbacková IP adresa (Slučka), v protokole IPv4 bežne uvádzaná ako <b>127.0.0.1</b>, je vyhradená adresa, ktorá zariadeniu umožňuje komunikovať samo so sebou. Keď sa dáta odošlú na adresu loopback, sú interne presmerované späť do toho istého zariadenia, čo umožňuje lokálne testovanie sieťových funkcií. Táto adresa, často označovaná ako <b>localhost</b>, sa široko používa na diagnostické a vývojové účely s cieľom zabezpečiť správne fungovanie sieťových komponentov v zariadení bez potreby externých pripojení. V protokole IPv6 sa adresa loopback zvyčajne zapisuje ako <b>::1</b>.</string>
+    <string name="loopback_description">Loopbacková IP adresa (localhost), v protokole IPv4 bežne uvádzaná ako 127.0.0.1, je vyhradená adresa, ktorá zariadeniu umožňuje komunikovať samo so sebou. Keď sa dáta odošlú na adresu loopback, sú interne presmerované späť do toho istého zariadenia, čo umožňuje lokálne testovanie sieťových funkcií. Táto adresa, často označovaná ako localhost, sa široko používa na diagnostické a vývojové účely s cieľom zabezpečiť správne fungovanie sieťových komponentov v zariadení bez potreby externých pripojení. V protokole IPv6 sa adresa loopback zvyčajne zapisuje ako ::1.</string>
     <string name="unique_local_description">Unikátne lokálne adresy (ULA) v protokole IPv6 predstavujú vyhradenú sadu adries určenú na lokálnu komunikáciu v rámci organizácie alebo lokality. ULA, ktoré boli zavedené ako nástupca adries typu „site-local“ podľa RFC 4193, umožňujú zariadeniam v rámci konkrétnej siete komunikovať lokálne bez potreby globálnej jedinečnosti. Slúžia ako praktické riešenie pre súkromné, interné použitie v sieťach IPv6, pričom zabezpečujú lokálnu konektivitu a zároveň riešia obmedzenia zastaraného konceptu adresovania typu „site-local“.</string>
     <string name="link_local_description">Adresy pre Lokálnu IP linky (link-local) sú typ adries priradených sieťovým rozhraniam na komunikáciu v rámci jednej sieťovej linky. V protokole IPv6 sa adresy pre lokálnu linku konfigurujú povinne v rozsahu adries začínajúcom na FE80::/10, čo umožňuje komunikáciu v miestnom sieťovom segmente. V protokole IPv4 patria adresy pre lokálnu linku do rozsahu 169.254.0.1/16 až 169.254.255.254 (APIPA – Automatic Private IP Addressing) a bežne sa používajú v situáciách, keď nie je k dispozícii server DHCP; umožňujú zariadeniam na tej istej sieťovej linke komunikovať lokálne.</string>
     <string name="multicast_description">Multicastové adresy sú typom IP adries používaných na komunikáciu medzi viacerými hostiteľmi, ktoré patria do konkrétnej skupiny. V protokole IPv4 sa multicastové adresy pohybujú v rozsahu od 224.0.0.0/4 do 239.255.255.255. Zariadenia, ktoré majú záujem prijímať multicastovú prevádzku, sa pripájajú ku konkrétnej multicastovej skupine identifikovanej jednou z týchto adries. V protokole IPv6 sa multicastové adresy používajú podobne a začínajú predponou FF00::/8, čím poskytujú efektívny spôsob, ako môže viacero zariadení selektívne zdieľať informácie v rámci sietí. Multicastové adresy umožňujú aplikácie, ako je streamovanie videa, online hry a iné scenáre, kde je obsah určený pre definovanú skupinu príjemcov, a nie pre všetky zariadenia v sieti.</string>
@@ -150,7 +150,7 @@
     <string name="large">Veľký</string>
     <string name="very_large">Veľmi veľký</string>
     <string name="generation">Generácia</string>
-    <string name="generation_description">Nové označenie noriem Wi-Fi</string>
+    <string name="generation_description">Nové označenie noriem Wi-Fi.</string>
     <string name="security">Zabezpečenie</string>
     <string name="security_description">Použitý bezpečnostný protokol.</string>
     <string name="signal_strength">Sila signálu</string>
@@ -222,4 +222,6 @@
     <string name="copied_to_clipboard"><![CDATA[Skopírované <b>%1$s</b> do schránky]]></string>
     <string name="connected_no_internet">Pripojené, bez internetu</string>
     <string name="open_release_overview_cd">Otvoriť prehľad verzií aplikácie.</string>
+    <string name="help_translate">Pomôžte s prekladom</string>
+    <string name="help_translate_explanation">Vylepšite existujúce preklady alebo pridajte nové jazyky na Weblate</string>
 </resources>
