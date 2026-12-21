@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WiFi Widget</string>
     <string name="pin">Tõsta vidin esile</string>
     <string name="pinned_widget">Vidin on tõstetud esile.</string>
     <string name="open_navigation_drawer">Ava menüü</string>
