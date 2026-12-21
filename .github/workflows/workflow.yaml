@@ -31,6 +31,7 @@ jobs:
                 run: ./gradlew :store-screenshots:assembleDebug
 
     widget-integration-tests:
+        if: github.event.pull_request.user.login != 'hosted-weblate[bot]'
         runs-on: ubuntu-latest
         timeout-minutes: 60
         steps:
